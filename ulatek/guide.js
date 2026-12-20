@@ -280,7 +280,7 @@ const steps=[
  {id:'bigeggs', t:'Big eggs and kicks', sub:'4:20 pickup, 4:32 cauldron', icon:'bigeggs', short:'Big eggs last; kick your mark', c:'#ffe07a',
   li:[`<span class="my">Left</span>Far egg: ${BIG.L.far}. Close egg: ${BIG.L.close}`, `<span class="my">Right</span>Far egg: ${BIG.R.far}. Close egg: ${BIG.R.close}`].concat(KICK.map(k=>`<span class="my">${CAPW(k[0])}</span>${k[1]} (kick and mark), then ${k[2]}, ${k[3]}`))},
  {id:'back', t:'Back to the platform', sub:'4:41: the second damage window', icon:'back', short:'Gate back; 44% or lower', c:'#ffd75e',
-  li:[`${T('4:41')}: take the gateway back after the first kick`, `Jump 1: Fancypantsz. Jump 3: Fancypantsz grips Shieldchuker`, `Doomscales parked beside her; keep kicking`, `Target: ${T('44%')} or lower`]},
+  li:[`${T('4:41')}: take the gateway back after the first kick`, `Doomscales parked beside her; keep kicking`, `Target: ${T('44%')} or lower`]},
  {id:'inter', t:'Intermission', sub:'5:37: three soak groups', icon:'inter', short:'Yellow star, purple diamond, blue square', c:'#d9b8ff',
   li:Object.keys(GROUPS).map(g=>`<span class="my">${GNAME[g]}, at ${GMARK[g]}</span>${J(GROUPS[g])}`).concat([`Eight slams, an egg into each; three patterns, called by macro`, `Then the platform shatters into four`])},
  {id:'p3', t:"Serpent's Bite", sub:'Stage three: four platforms', icon:'p3', short:'Stack, leech, arrows away', c:'#ff6b5e',
@@ -291,7 +291,7 @@ const steps=[
 
 /* ---------------- meters and cards ---------------- */
 const kf=K=>t=>{ if(t<=K[0][0]) return K[0][1]; for(let i=1;i<K.length;i++) if(t<=K[i][0]) return lerp(K[i-1][1],K[i][1],(t-K[i-1][0])/(K[i][0]-K[i-1][0])); return K[K.length-1][1]; };
-const health=kf([[0,100],[S('eggs'),99],[P('set2',7),82],[E('set2')-.5,66],[S('back'),66],[P('back',3),62],[E('back')-.5,44],[S('p3'),42],[P('p3',10),12],[E('p3')-1.6,0]]);
+const health=kf([[0,100],[S('eggs'),99],[P('set2',7),82],[E('set2')-.5,66],[S('back'),66],[P('back',2),62],[E('back')-.5,44],[S('p3'),42],[P('p3',10),12],[E('p3')-1.6,0]]);
 const mk=m=>`<i style="color:${MKC[m]}">${CAPW(m)}</i>`, gc=(g,s)=>`<i style="color:${GCOL[g]}">${s}</i>`;
 const cards={
   phases:{type:'list', title:'The fight', rows:[['Stage one','0:00 to 2:54',P('intro',1)],['Stage two: the ledges','2:54 to 4:41',P('intro',2)],['Intermission','5:37',P('intro',3)],['Stage three','to about 10:00',P('intro',4)]]},
@@ -603,28 +603,25 @@ function choreo(){
     const k=env(t,b5+.8,b8,.3,.3); if(k>0) KICK.forEach(q=>{ const d=Object.keys(DM).find(x=>DM[x]===q[0]), p=posOf(I(q[1]),t); ring(p,1.9,MKC[q[0]],k,{w:.36,glow:1}); beam(p,DP[d],.25,MKC[q[0]],k*.8,{dash:.6,sp:1.6}); }); });
 
   /* ---------------- 12. Back to the platform ---------------- */
-  const k0=P('back',0), k1=P('back',1), k2=P('back',2), k3=P('back',3), GR=k1+3.4; rw('back',S('back')+.15);
+  const k0=P('back',0), k2=P('back',1), k3=P('back',2); rw('back',S('back')+.15);
   cam(k2-.3,2.6,0,128,60,6,0);
   mv('boss',k0,k0+.01,BE); face('boss',k0,[0,0]); show('boss',k0+1.4,1); burst(k0+1.4,[38,0],'#9fe870',12);
   const AMP={'Kenkèn':[30,9],'Shieldchuker':[30,-9],'Churdles':[33,-3.2],'Disarmonia':[33,3.2],'Lilwoyer':[29.5,-1.6],'Lucali':[29.5,2]};
   ALLN.filter(n=>!AMP[n]).forEach((n,k)=>AMP[n]=add(BE,pol(180-47+94*k/13,k%2?21:27)));
   RIGHT.forEach((n,k)=>{ const o=gateTrip(n,k,'R',k0+.8,1); go(n,o,o+1.6,AMP[n]); });
-  LEFT.filter(n=>n!=='Fancypantsz'&&n!=='Shieldchuker').forEach((n,k)=>{ const o=gateTrip(n,k+1,'L',k0+1.5,1); go(n,o,o+1.6,AMP[n]); });
-  { const o=gateTrip('Fancypantsz',0,'L',k0+.5,1); go('Fancypantsz',o,o+.8,[-30,10]); } go('Shieldchuker',k0+.6,k0+1.8,[-61.5,0]);
-  mv('d3',k0+1,k0+4.8,[34,13],[[57,0],[38,11]]); mv('d4',k0+1.2,k0+5,[37,8],[[57,0],[38,11]]); mv('d1',k0+.8,k0+2,[-64,-4]); mv('d2',k0+.8,k0+2,[-64,4]);
-  mv(I('Shieldchuker'),GR,GR+.6,[-31,12],[],{lin:1}); hit(GR+.6,I('Shieldchuker'),'#ffffff',1.2);
-  go('Fancypantsz',k2+.2,k2+2.6,AMP['Fancypantsz']); go('Shieldchuker',k2+.2,k2+2.8,AMP['Shieldchuker']);
-  mv('d1',GR+.8,k2+3.2,[34,-13],[[-57,0],[-38,11],[0,-6]]); mv('d2',GR+1,k2+3.4,[37,-8],[[-57,0],[-38,11],[0,-2]]);
+  // the left tank goes through last, and the two Doomscales on that side follow
+  LEFT.filter(n=>n!=='Shieldchuker').forEach((n,k)=>{ const o=gateTrip(n,k,'L',k0+1.5,1); go(n,o,o+1.6,AMP[n]); });
+  { const o=gateTrip('Shieldchuker',9,'L',k0+1.7,1); go('Shieldchuker',o,o+1.8,AMP['Shieldchuker']); }
+  mv('d3',k0+1,k0+4.8,[34,13],[[57,0],[38,11]]); mv('d4',k0+1.2,k0+5,[37,8],[[57,0],[38,11]]);
+  mv('d1',k0+2.4,k2+3.2,[34,-13],[[-57,0],[-38,11],[0,-6]]); mv('d2',k0+2.6,k2+3.4,[37,-8],[[-57,0],[-38,11],[0,-2]]);
   ['d1','d2','d3','d4'].forEach(d=>face(d,k2+3.4,[0,0]));
   channel(k2+3.6,k2+5.6,'Anguished Cry','bigeggs',{col:'#6fd6e8',secs:0,stop:k2+5,stopText:'Interrupted'});
   allHit(k3+1.2,'#ffd75e',1.1); flt(k3+1.3,[24,0],'Bloodlust','y');
-  names(IDS(['Fancypantsz','Shieldchuker']),k1,k2+2.6);
-  lab(k0+.3,k1-.2,'4:41  gateway back',[0,0],0,-10,'#ffd75e'); lab(k1+.3,GR-.6,'Jump 1: Fancypantsz',I('Fancypantsz'),0,-36,'#ffffff'); lab(GR-.5,k2-.2,'Jump 3: "Grip" Shieldchuker',I('Shieldchuker'),0,-36,'#ffffff');
+  lab(k0+.3,k2-.2,'4:41  gateway back',[0,0],0,-10,'#ffd75e');
   lab(k2+2.8,k3-.2,'Doomscales: two each side of her; keep kicking','boss',0,-8,'#9fe7f3');
   lab(k3+.3,E('back')-.3,'Second damage window: 44% or lower','boss',0,-8,'#ffcf9a');
   gates(k0-.2,k2);
   draw(t=>{
-    const g=env(t,GR-.8,GR+.7,.2,.2); if(g>0) beam(posOf(I('Fancypantsz'),t),posOf(I('Shieldchuker'),t),.5,'#ffffff',g,{dash:1,sp:3});
     const k=env(t,k2+3.2,k3,.3,.3); if(k>0) KICK.forEach(q=>{ const d=Object.keys(DM).find(x=>DM[x]===q[0]); q.slice(1).forEach((n,i)=>{ const p=posOf(I(n),t); beam(p,posOf(d,t),i?.14:.28,MKC[q[0]],k*(i?.5:.9),{dash:.6,sp:1.6}); }); });
     const h=env(t,k3,E('back')-.2,.4,.4); if(h>0) ring(BE,7+1.2*Math.sin(t*6),'#ffb366',h,{w:.6,glow:1,fill:.12}); });
 
@@ -731,7 +728,6 @@ const roster=ROSTER.map(([name,role,cls])=>{ const side=LEFT.includes(name)?'L':
   if(SMALL[side].includes(name)) jobs.push([`3:42: pick up a small egg, ${side==='L'?'left':'right'} side`,'ledge']);
   ['far','close'].forEach(w=>{ if(BIG[side][w]===name) jobs.push([`4:20: ${side==='L'?'left':'right'} ${w} big egg; cauldron at 4:32`,'bigeggs']); });
   KICK.forEach(k=>{ const i=k.indexOf(name); if(i>0) jobs.push([`Anguished Cry on ${k[0]}: ${i===1?'kick and mark the add':'backup kick'}`,'bigeggs']); });
-  if(name==='Fancypantsz') jobs.push(['4:41: jump 1; on jump 3, grip Shieldchuker across','back']); if(name==='Shieldchuker') jobs.push(['4:41: jump 3, gripped across by Fancypantsz','back']);
   jobs.push([`5:37: ${GNAME[g]} group, preposition at ${GMARK[g]}`,'inter']);
   BITES.forEach((b,i)=>{ if(b.main.includes(name)) jobs.push([`${b.at}: Serpent's Bite soak ${i+1}, leech (${b.plat} platform)`,'p3']); else if(b.bk.includes(name)) jobs.push([`${b.at}: Serpent's Bite soak ${i+1}, backup leech`,'p3']); });
   return {id:I(name),name,role,cls:CLASSES[cls][0],col:CLASSES[cls][1],tags:[side==='L'?'Left':'Right',GNAME[g]].concat(q?['Egg']:[]),jobs}; });

@@ -89,8 +89,7 @@ const SCRIPT=[
  ["Diamond and cross on the right.",3],
  "The casts come 15 seconds apart, and each add has three of them to cover."]],
 ['back',[
- "After the first kick, at 4:41, everyone takes the gateway back to the main platform.",
- ["One player jumps first, and on the third jump grips the left tank across.",1],
+ ["After the first kick, at 4:41, everyone takes the gateway back to the main platform.",2],
  "The four Doomscales come too, parked two on each side of her, and their kicks carry on.",
  "This is the second damage window, and where Method's plan uses Bloodlust. The target is 44% or lower."]],
 ['inter',[
@@ -125,7 +124,7 @@ const SCRIPT=[
  "Intermission: yellow at star, purple at diamond, blue at square.",
  "Stage three: stack, leech the bite, and point your arrow away from the raid."]]
 ];
-const AUD=[[5.1,6.01,2.72,4.71,3.24,4.19],[4.08,7.8,4.13,3.51,3.27],[4.16,4.11,3.59,3.73,5.1,5.01],[3.8,5.09,2.67,2.1,1.97,3.95,2.39],[3.99,4.43,4.64,3.94,4.93],[4.43,3.98,4.39,2.27,4.55,1.19,2.41,4.16,4.98],[5.84,10.24,5.07,5.04,4.38],[4.28,4.74,5.56,1.9,6.08,3.86,4.56,6.58],[3.1,1.52,1.44,4.93,3.31],[4.8,4.18,4.21,5.69,6.75,3.34,1.58,0.81,5.07,6.48],[6.17,6.64,6.27,1.34,6.21,3.88,4.79,1.47,3.68],[4.9,3.67,4.5,6.52],[4.43,4.86,1.18,1.33,1.14,4.6,11.06,4.43,3.14],[5.96,5.24,3.11,7.41,4.67,2.54,6.08,4.88,4.17,4.81,4.0],[3.95,3.6,3.34,1.9,6.46,2.85,4.0,4.56]];
+const AUD=[[5.1,6.01,2.72,4.71,3.24,4.19],[4.08,7.8,4.13,3.51,3.27],[4.16,4.11,3.59,3.73,5.1,5.01],[3.8,5.09,2.67,2.1,1.97,3.95,2.39],[3.99,4.43,4.64,3.94,4.93],[4.43,3.98,4.39,2.27,4.55,1.19,2.41,4.16,4.98],[5.84,10.24,5.07,5.04,4.38],[4.28,4.74,5.56,1.9,6.08,3.86,4.56,6.58],[3.1,1.52,1.44,4.93,3.31],[4.8,4.18,4.21,5.69,6.75,3.34,1.58,0.81,5.07,6.48],[6.17,6.64,6.27,1.34,6.21,3.88,4.79,1.47,3.68],[4.9,4.5,6.52],[4.43,4.86,1.18,1.33,1.14,4.6,11.06,4.43,3.14],[5.96,5.24,3.11,7.41,4.67,2.54,6.08,4.88,4.17,4.81,4.0],[3.95,3.6,3.34,1.9,6.46,2.85,4.0,4.56]];
 const TIM=[]; let _t=0;
 SCRIPT.forEach(([id,ss],si)=>{ const st={id,t0:+_t.toFixed(2),se:[]}; _t+=.7;
   ss.forEach((x,xi)=>{ const s=Array.isArray(x)?x[0]:x, hold=Array.isArray(x)?x[1]:0, est=Math.max(2.4,s.split(' ').length/3.1+.6), d=(typeof AUD==='undefined'?est:Math.max(AUD[si][xi],.9*est))+hold;
