@@ -15,4 +15,4 @@ A fan-made guide. World of Warcraft is a trademark of Blizzard Entertainment, In
 
 ## The roster
 
-The raid's names, roles and assignments live at the top of `guide.js`: `ROSTER` (name and role), `WELL1` / `WELL2` (the two Soulcoil Well groups) and `SOAKERS` (who stands in the Hungering Pyre circle). Edit those lists and every token, position, label and the side panel follow. Roles are a best guess until corrected.
+The raid's names, roles and assignments live at the top of `guide.js`: `ROSTER` (name, role and class), `WELL1` / `WELL2` (the two Soulcoil Well groups) and `SOAKERS` (who stands in the Hungering Pyre circle). Edit those lists and every token, position, label and the side panel follow.

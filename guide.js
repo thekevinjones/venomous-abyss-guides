@@ -19,22 +19,26 @@ const GUIDE=(()=>{
 const T=s=>`<span class="t">${s}</span>`;
 const BP=[0,36];                    // where she is tanked
 const FRONT=[-7,36.5], SIDE=[-3,43.5];   // the tank on her; the other tank, out of her front
-/* ---------------- the raid: names, roles and assignments, from the raidplan ----------------
-   One row per player: [name, role]. role is 'tank', 'healer', 'melee' or 'ranged' (exactly two tanks).
-   The raidplan lists names only, so the ROLES BELOW ARE A BEST GUESS: correct them here and every
-   token, position and label follows. The three assignment lists use the same names. */
+/* ---------------- the raid: names, roles, classes and assignments ----------------
+   One row per player: [name, role, class]. role is 'tank', 'healer', 'melee' or 'ranged' (exactly two tanks).
+   Tanks and healers are as the raid lead gave them; classes are read from the raidplan's row colours; whether a
+   damage dealer is melee or ranged is inferred from class and spec icon. Correct a row here and every token,
+   position and label follows. The three assignment lists use the same names. */
+const CLASSES={dk:['Death Knight','#C41E3A'], dh:['Demon Hunter','#A330C9'], druid:['Druid','#FF7C0A'], evoker:['Evoker','#33937F'], hunter:['Hunter','#AAD372'],
+  mage:['Mage','#3FC7EB'], monk:['Monk','#00FF98'], paladin:['Paladin','#F48CBA'], priest:['Priest','#FFFFFF'], rogue:['Rogue','#FFF468'],
+  shaman:['Shaman','#0070DD'], warlock:['Warlock','#8788EE'], warrior:['Warrior','#C69B6D']};
 const ROSTER=[
-  ['Kenkèn','tank'], ['Shieldchuker','tank'],
-  ['Greezie','healer'], ['Churdles','healer'], ['Badowlands','healer'], ['Kagenawa','healer'],
-  ['Renbunga','melee'], ['Disarmonia','melee'], ['Vandar','melee'], ['Ashe','melee'], ['Lucali','melee'], ['Rumpers','melee'],
-  ['Feyarah','ranged'], ['Lilwoyer','ranged'], ['Ayayablast','ranged'], ['Boomshkala…','ranged'],
-  ['Lilpapsmeår','ranged'], ['Softtcore','ranged'], ['Darkovia','ranged'], ['Drizzsmurfin','ranged']
+  ['Kenkèn','tank','dk'], ['Shieldchuker','tank','paladin'],
+  ['Rumpers','healer','paladin'], ['Boomshkala…','healer','druid'], ['Feyarah','healer','shaman'], ['Drizzsmurfin','healer','shaman'],
+  ['Renbunga','melee','rogue'], ['Disarmonia','melee','paladin'], ['Churdles','melee','monk'], ['Lilwoyer','melee','warrior'], ['Lucali','melee','dk'],
+  ['Greezie','ranged','mage'], ['Ayayablast','ranged','mage'], ['Lilpapsmeår','ranged','shaman'], ['Kagenawa','ranged','evoker'], ['Badowlands','ranged','priest'],
+  ['Softtcore','ranged','warlock'], ['Darkovia','ranged','druid'], ['Vandar','ranged','hunter'], ['Ashe','ranged','hunter']
 ];
 const WELL1=['Renbunga','Disarmonia','Vandar','Greezie','Feyarah'];              // Realm Group 1: "Group 1 go in"
 const WELL2=['Churdles','Lilwoyer','Ashe','Ayayablast','Rumpers'];               // Realm Group 2: "Group 2 go in"
 const SOAKERS=['Kenkèn','Shieldchuker','Churdles','Disarmonia','Renbunga','Lilwoyer','Lucali','Rumpers','Boomshkala…','Feyarah'];   // Hungering Pyre: in the circle. Everyone else stays out.
-const ROLEN={tank:0,healer:0,melee:0,ranged:0}, IDOF={}, NAMES={};
-ROSTER.forEach(([name,role])=>{ if(!(role in ROLEN)) throw new Error('unknown role: '+role); const n=ROLEN[role]++; const id=role==='tank'?(n?'ot':'mt'):role[0]+(n+1); IDOF[name]=id; NAMES[id]=name; });
+const ROLEN={tank:0,healer:0,melee:0,ranged:0}, IDOF={}, NAMES={}, COLS={};
+ROSTER.forEach(([name,role,cls])=>{ if(!(role in ROLEN)) throw new Error('unknown role: '+role); if(!CLASSES[cls]) throw new Error('unknown class: '+cls); const n=ROLEN[role]++; const id=role==='tank'?(n?'ot':'mt'):role[0]+(n+1); IDOF[name]=id; NAMES[id]=name; COLS[id]=CLASSES[cls][1]; });
 if(ROLEN.tank!==2) throw new Error('the roster needs exactly two tanks');
 const ids=names=>names.map(n=>{ if(!IDOF[n]) throw new Error('not in the roster: '+n); return IDOF[n]; });
 const seq=(c,n)=>Array.from({length:n},(_,i)=>c+(i+1));
@@ -311,7 +315,7 @@ function choreo(){
   draw(t=>{ ['sk1','sk2','sk3'].forEach(id=>{ const a=env(t,UP,BRK,.3,.15); if(a>0){ const p=posOf(id,t); ring(p,2.3,'#9db8ff',a,{w:.4,glow:.8,fill:.14}); } });
     const u=t-BRK; if(u>=0&&u<.6) ['sk1','sk2','sk3'].forEach(id=>wave(posOf(id,t),2.3+u*7,.4,'#9db8ff',(1-u/.6)*.9));
     const a4=env(t,E4,RITE,.3,.1); if(a4>0) ring(posOf('sk4',t),2.3,'#9db8ff',a4,{w:.4,glow:.8,fill:.14});
-    const st=env(t,P('amani',3)+.2,KILL,.3,.2); if(st>0) ['r8','r1','r2','r3','h1','r4'].map(X).forEach((id,i)=>{ const p=posOf(id,t), q=posOf(['sk1','sk2','sk3'][i%3],t); arrow(toward(p,q,1.6),toward(q,p,2.6),t<BRK?'#c58cff':'#ffe1a6',st*.75,{w:.22,dash:1,head:1,sp:1.6}); });
+    const st=env(t,P('amani',3)+.2,KILL,.3,.2); if(st>0) ['r7','r1','r2','r3','r5','r4'].map(X).forEach((id,i)=>{ const p=posOf(id,t), q=posOf(['sk1','sk2','sk3'][i%3],t); arrow(toward(p,q,1.6),toward(q,p,2.6),t<BRK?'#c58cff':'#ffe1a6',st*.75,{w:.22,dash:1,head:1,sp:1.6}); });
     const w4=env(t,P('amani',5)-.2,RITE,.3,.1); if(w4>0) arrow(toward(posOf('sk4',t),[0,0],3),[9.5,0],'#ff655a',w4,{w:.4,dash:1,head:1.6});
     const cc=env(t,P('amani',6),E('amani')-.2,.4,.4); if(cc>0){ ring(PC,9,'#ff9a4d',cc,{w:.35,dash:1.2,sp:.4,fill:.07}); arrow([-21,0],[-10.5,0],'#ffd9a6',cc*.8,{w:.3,dash:.9,head:1.2}); } });
 
@@ -503,6 +507,6 @@ const actors=[{id:'boss',model:'boss',h:11}].concat(
   [{id:'e1',model:'jawae',h:6.6},{id:'e2',model:'jawae',h:6.6},{id:'de',model:'drowned',h:6}],
   Object.keys(CORP).map(id=>({id,model:'corpse',h:1.4})));
 const raid=Object.fromEntries(ALL.map(id=>[id,(id==='mt'||id==='ot')?'tank':{m:'melee',h:'healer',r:'ranged'}[id[0]]]));
-const roster=ROSTER.map(([name,role])=>({id:IDOF[name],name,role,well:WELL1.includes(name)?1:WELL2.includes(name)?2:0,soak:SOAKERS.includes(name)}));
-return {steps,cards,models,actors,raid,names:NAMES,roster,buildRoom,choreo,frame,health,energy};
+const roster=ROSTER.map(([name,role,cls])=>({id:IDOF[name],name,role,cls:CLASSES[cls][0],col:CLASSES[cls][1],well:WELL1.includes(name)?1:WELL2.includes(name)?2:0,soak:SOAKERS.includes(name)}));
+return {steps,cards,models,actors,raid,names:NAMES,cols:COLS,roster,buildRoom,choreo,frame,health,energy};
 })();

@@ -17,7 +17,8 @@ const rows=[...$('chaps').children], segs=[...$('segs').children];
 /* the roster: pick yourself and your token is marked through the whole walkthrough */
 const cnt=r=>G.roster.filter(p=>p.role===r).length;
 $('lk').textContent=`${G.roster.length} players: ${cnt('tank')} tanks, ${cnt('healer')} healers, ${cnt('melee')+cnt('ranged')} damage`;
-$('ros').innerHTML=G.roster.map(p=>`<button class="rb ${p.role}" type="button" data-id="${p.id}" aria-pressed="false"><i></i><span></span><small>${[p.well?'Well group '+p.well:'',p.soak?'Soak':'Stay out'].filter(Boolean).join(' · ')}</small></button>`).join('');
+$('key').innerHTML=['tank','healer','melee','ranged'].map(r=>`<li><i class="gl">${TOKSVG[r]}</i>${r[0].toUpperCase()+r.slice(1)}</li>`).join('')+'<li class="kc">Colour: class</li><li><i class="sq" style="--c:#e9e2cf"></i>Skeleton</li>';
+$('ros').innerHTML=G.roster.map(p=>`<button class="rb" type="button" data-id="${p.id}" aria-pressed="false" title="${p.cls}, ${p.role}"><i style="--c:${p.col};color:${INK(p.col)}">${TOKSVG[p.role]}</i><span></span><small>${[p.well?'Well group '+p.well:'',p.soak?'Soak':'Stay out'].filter(Boolean).join(' · ')}</small></button>`).join('');
 [...$('ros').children].forEach((b,i)=>b.children[1].textContent=G.roster[i].name);
 const setMe=id=>{ EN.me=EN.me===id?null:id; [...$('ros').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===EN.me));
   for(const k in TOK) TOK[k].el.classList.toggle('me',k===EN.me); const p=G.roster.find(q=>q.id===EN.me);

@@ -66,11 +66,13 @@ const ICONS={
   invoke:['#3a1313','#ff6b5e','<path d="M16 5v9M16 18v0" stroke="C" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="22" r="1.8" fill="C"/><path d="M6 27l10-22 10 22z" fill="none" stroke="C" stroke-width="2" stroke-linejoin="round"/>']
 };
 const ICON=n=>{ const [bg,c,body]=ICONS[n]||ICONS.boss; return `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="${bg}"/>${body.replace(/"C"/g,'"'+c+'"')}</svg>`; };
+// the glyph colour that reads on a class colour: dark on light, white on dark
+const INK=c=>{ const n=parseInt(c.slice(1),16), l=(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255; return l>.5?'#10151a':'#fff'; };
 const TOKSVG={
-  tank:'<svg viewBox="0 0 16 16"><path d="M8 2l5 1.6v3.6c0 3.2-2.2 5.4-5 6.8-2.8-1.4-5-3.6-5-6.8V3.6z" fill="#0c1a2b"/></svg>',
-  healer:'<svg viewBox="0 0 16 16"><path d="M6.4 2.5h3.2v3.9h3.9v3.2H9.600v3.9H6.4V9.6H2.5V6.4h3.900z" fill="#06301c"/></svg>',
-  melee:'<svg viewBox="0 0 16 16"><path d="M12.8 2.2l1 1-6.300 6.9 1.300 1.300-1 1-1.600-1.600-2.300 2.300-1-1 2.300-2.300L3.600 8.200l1-1 1.300 1.300z" fill="#3a1d05"/></svg>',
-  ranged:'<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.4" fill="#2a0f45"/></svg>'
+  tank:'<svg viewBox="0 0 16 16"><path d="M8 2l5 1.6v3.6c0 3.2-2.2 5.4-5 6.8-2.8-1.4-5-3.6-5-6.8V3.6z" fill="currentColor"/></svg>',
+  healer:'<svg viewBox="0 0 16 16"><path d="M6.4 2.5h3.2v3.9h3.9v3.2H9.600v3.9H6.4V9.6H2.5V6.4h3.900z" fill="currentColor"/></svg>',
+  melee:'<svg viewBox="0 0 16 16"><path d="M12.8 2.2l1 1-6.300 6.9 1.300 1.300-1 1-1.600-1.600-2.300 2.300-1-1 2.300-2.300L3.600 8.200l1-1 1.300 1.300z" fill="currentColor"/></svg>',
+  ranged:'<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.4" fill="currentColor"/></svg>'
 };
 
 /* ---------- what the guide declares ---------- */
@@ -137,7 +139,7 @@ function initEngine(G){
   G.actors.forEach(a=>{ const g=G.models[a.model](); g.traverse(o=>{ if(o.material){ o.material=o.material.clone(); o.material.transparent=true; o.userData.op=o.material.opacity; } });
     scene.add(g); ACT[a.id]={g,def:a}; });
   // tokens
-  Object.entries(G.raid).forEach(([id,role],i)=>{ const d=document.createElement('div'); d.className='tok '+role+(i%2?' up':''); d.innerHTML=TOKSVG[role]+'<b hidden></b><em></em>'; d.lastChild.textContent=(G.names||{})[id]||''; ov.appendChild(d); TOK[id]={el:d,bd:d.children[1],nm:d.lastChild,role,up:i%2}; });
+  Object.entries(G.raid).forEach(([id,role],i)=>{ const d=document.createElement('div'); d.className='tok '+role+(i%2?' up':''); d.innerHTML=TOKSVG[role]+'<b hidden></b><em></em>'; d.lastChild.textContent=(G.names||{})[id]||''; const cc=(G.cols||{})[id]; if(cc){ d.style.setProperty('--c',cc); d.style.color=INK(cc); } ov.appendChild(d); TOK[id]={el:d,bd:d.children[1],nm:d.lastChild,role,up:i%2}; });
   LABS.forEach(l=>{ const d=document.createElement('div'); d.className='lab'; d.style.color=l.col; d.innerHTML='<span></span>'; d.firstChild.textContent=l.text; d.style.opacity=0; ov.appendChild(d); l.el=d; });
   EN.fpool=[]; for(let i=0;i<14;i++){ const d=document.createElement('div'); d.className='flt'; d.innerHTML='<span></span>'; d.style.opacity=0; ov.appendChild(d); EN.fpool.push(d); }
   // ground diagrams: a pool of flat quads, each drawn by one small shader

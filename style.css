@@ -52,6 +52,8 @@ a{color:inherit;text-underline-offset:3px}
 /* role tokens: flat discs that sit on the floor of the scene */
 .tok{width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--c);border:1.5px solid var(--ink);box-shadow:0 0 0 1px rgba(255,255,255,.35),0 2px 5px rgba(0,0,0,.6);display:grid;place-items:center}
 .tok svg{width:13px;height:13px;display:block}
+.key i.gl{display:grid;place-items:center;background:#c9cdca;color:#10151a}.key i.gl svg{width:10px;height:10px;display:block}
+.key .kc{color:var(--text)}
 .tok.tank{--c:var(--tank)}.tok.healer{--c:var(--heal)}.tok.melee{--c:var(--melee)}.tok.ranged{--c:var(--ranged)}
 .tok b{position:absolute;right:-9px;top:-9px;min-width:16px;height:16px;padding:0 3px;border-radius:8px;background:#111;border:1px solid var(--ink);box-shadow:0 0 0 1px var(--line);font:600 11px/14px var(--body);text-align:center;color:#fff}
 .tok em{position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(-50%);transform-origin:50% 0;font:600 11px/1 var(--body);font-style:normal;color:#fff;text-shadow:var(--ol);white-space:nowrap;pointer-events:none}
@@ -231,6 +233,6 @@ a{color:inherit;text-underline-offset:3px}
 .rb{display:flex;align-items:center;gap:9px;width:100%;padding:6px 10px;text-align:left;color:var(--text);font:500 15px/1.2 var(--body);background:none;border:0;cursor:pointer}
 .rb:hover{background:var(--raise)}
 .rb[aria-pressed="true"]{background:var(--raise);box-shadow:inset 0 0 0 1px var(--acc)}
-.rb i{width:12px;height:12px;border-radius:50%;background:var(--c);border:1px solid var(--ink);box-shadow:0 0 0 1px rgba(255,255,255,.25);flex:none}
-.rb.tank{--c:var(--tank)}.rb.healer{--c:var(--heal)}.rb.melee{--c:var(--melee)}.rb.ranged{--c:var(--ranged)}
+.rb i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--c);border:1px solid var(--ink);box-shadow:0 0 0 1px rgba(255,255,255,.25);flex:none}
+.rb i svg{width:11px;height:11px;display:block}
 .rb small{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}
