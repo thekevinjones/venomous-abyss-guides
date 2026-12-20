@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mythic Nek'zali the Soulcoiler: narrated 3D boss guide</title>
+<meta name="claude:search" content="A narrated, animated 3D step-by-step walkthrough of Mythic Nek'zali the Soulcoiler, first boss of The Venomous Abyss raid in World of Warcraft: Midnight Season 2. Press play and the fight plays out in a model of the room with moving role tokens, ground diagrams, cast bars, captions and an energy meter; click any of the eleven steps to jump to it. A dark raid-interface look with a step list, a scrub bar and the full script. Also called a boss strategy guide, raid guide or fight walkthrough.">
+<link rel="stylesheet" href="../style.css?v=12192216">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the walkthrough</a>
+<div class="app">
+<header class="bar">
+  <span class="face" id="hface"></span>
+  <div class="hn"><h1>Nek'zali the Soulcoiler</h1><p>The Venomous Abyss, boss 1 <b>Mythic</b></p></div>
+  <nav class="bosses" aria-label="Boss"><a href="../" class="home" title="All bosses">All bosses</a><a href="../nekzali/" class="on" aria-current="page">Nek'zali</a><a href="../ulatek/">Ula'tek</a></nav>
+  <ul class="key" id="key" aria-label="Token key">
+    <li><i style="--c:var(--tank)"></i>Tank</li><li><i style="--c:var(--heal)"></i>Healer</li>
+    <li><i style="--c:var(--melee)"></i>Melee</li><li><i style="--c:var(--ranged)"></i>Ranged</li>
+    <li><i class="sq" style="--c:#e9e2cf"></i>Skeleton</li>
+  </ul>
+  <span class="lk" id="lk">20 players: 2 tanks, 4 healers, 14 damage</span>
+</header>
+
+<main class="player" id="main" tabindex="-1" aria-label="Animated walkthrough">
+  <div class="stage" id="stage">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div class="ov3" id="ov" aria-hidden="true"></div>
+    <div class="hud" id="hud">
+      <div class="rw" id="rw" aria-hidden="true"></div>
+      <div class="title" id="title" aria-hidden="true"><small id="ti0"></small><h2 id="ti1"></h2><div class="chips" id="tchips"></div></div>
+      <div class="step" id="stepchip" aria-hidden="true"><span class="ic" id="sci"></span><div><small id="scn"></small><b id="sct"></b><span id="scs"></span></div></div>
+      <div class="meters" id="meters" aria-hidden="true">
+        <div class="mt"><div class="h"><span>Nek'zali</span><b id="hpv" class="num">100%</b></div><div class="pb hp"><i id="hpb"></i><u style="left:50%"></u></div></div>
+        <div class="mt"><div class="h"><span>Energy</span><b id="env" class="num">0</b></div><div class="pb en"><i id="enb"></i></div><small>100 is the enrage</small></div>
+      </div>
+      <div class="cards" id="cards" aria-hidden="true"></div>
+      <div class="chan" id="chan" aria-hidden="true"><div class="h"><span class="ic" id="chani"></span><span id="chanl"></span><em id="chant" class="num"></em></div><div class="pb"><i id="chanb"></i></div></div>
+      <div class="slate" id="slate" aria-hidden="true"><div class="in"><h2 id="slt"></h2><ol id="sli"></ol></div></div>
+      <div class="cap" id="cap" aria-live="off"><span id="capt"></span></div>
+      <button class="camreset" id="camreset" type="button" hidden>Reset view</button>
+    </div>
+    <div class="gate" id="gate"><div class="in">
+      <span class="f" id="gface"></span>
+      <h2>Nek'zali the Soulcoiler</h2>
+      <p>Mythic, step by step: the well, the skeletons, the Drowned Echo and the corpses</p>
+      <button class="go" id="go" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 1.8v12.4L14 8z" fill="currentColor"/></svg>Play the walkthrough</button>
+      <div class="tr"><button class="tert" id="gsum" type="button">View summary</button></div>
+    </div></div>
+    <div class="gate" id="endg" hidden><div class="in">
+      <span class="f" id="eface"></span>
+      <h2>That's Nek'zali</h2>
+      <p>Nothing reaches the well. Burn the corpses. Kill her before 100 energy.</p>
+      <div class="row"><button class="go" id="again" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 1.8v12.4L14 8z" fill="currentColor"/></svg>Watch again</button></div>
+      <div class="tr"><button class="tert" id="esum" type="button">View summary</button></div>
+    </div></div>
+    <div class="gate sum" id="sumg" hidden role="region" aria-labelledby="sumt"><div class="in">
+      <h2 id="sumt">Summary</h2>
+      <ol id="suml"></ol>
+      <div class="row"><button class="go" id="swatch" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 1.8v12.4L14 8z" fill="currentColor"/></svg>Watch</button></div>
+    </div></div>
+    <div class="load" id="load"><span><span id="loadt">Building the room</span></span></div>
+  </div>
+  <div class="ctrl" id="ctrl">
+    <button class="ib" id="prev" type="button" aria-label="Previous step"><svg viewBox="0 0 20 20"><path d="M5 4v12"/><path d="M15 4 8 10l7 6z" fill="currentColor"/></svg></button>
+    <button class="ib pp" id="pp" type="button" aria-label="Play"><svg viewBox="0 0 20 20"><path id="ppi" d="M7 4.5v11l9-5.5z" fill="currentColor"/></svg></button>
+    <button class="ib" id="next" type="button" aria-label="Next step"><svg viewBox="0 0 20 20"><path d="M15 4v12"/><path d="M5 4l7 6-7 6z" fill="currentColor"/></svg></button>
+    <div class="scrub" id="scrub" role="slider" tabindex="0" aria-label="Position in the walkthrough" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="segs" id="segs"></div><span class="knob" id="knob"></span><span class="tip" id="tip"></span></div>
+    <span class="tm num" id="tm"><b>0:00</b> / 0:00</span>
+    <button class="ib" id="cc" type="button" aria-label="Captions" aria-pressed="true"><svg viewBox="0 0 20 20"><rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="M9 8.6a2 2 0 1 0 0 2.8M14.5 8.6a2 2 0 1 0 0 2.8"/></svg></button>
+    <button class="ib sp" id="spd" type="button" aria-label="Speed 1×"><span id="spdt">1×</span></button>
+    <button class="ib sp q" id="qual" type="button" aria-pressed="false" aria-label="Lite mode off" title="Lite mode: smoother on slower computers"><span id="qualt">HD</span></button>
+    <div class="vol"><button class="ib" id="mute" type="button" aria-label="Mute" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M3.5 7.5h3l4-3.5v12l-4-3.5h-3z"/><path id="mw1" d="M13.5 7a4 4 0 0 1 0 6"/><path id="mw2" d="M15.5 5a7 7 0 0 1 0 10"/></svg></button><input type="range" id="vol" min="0" max="1" step="0.05" value="1" aria-label="Volume"></div>
+  </div>
+</main>
+
+<aside class="side" aria-label="Steps">
+  <div class="hd"><b>Steps</b><span>Click a step to jump to it. Arrow keys move between steps; space pauses. Drag the room to look around.</span></div>
+  <ol class="chaps" id="chaps"></ol>
+  <details class="tx" id="rosd" open><summary>Our raid: find yourself</summary><div class="rosme" id="rosme">Pick your name to mark your token and see your jobs.</div><div class="ros" id="ros"></div></details>
+  <details class="tx" id="tx"><summary>Read the script</summary><div class="txb" id="txb" tabindex="0" role="region" aria-label="Script"></div></details>
+  <details class="tx" id="srcd"><summary>Sources and accuracy</summary><div class="txb src">
+    <p>Checked against the Mythic and Heroic guides from <a href="https://www.method.gg/guides/the-venomous-abyss/nekzali-the-soulcoiler" target="_blank" rel="noopener">Method</a> and <a href="https://www.mythictrap.com/en/venomous-abyss/nekzali-the-soulcoiler/mythic" target="_blank" rel="noopener">Mythic Trap</a>, December 2026. Where they differ, this follows Method's strategy.</p>
+    <p>The names, the two well groups and the Hungering Pyre soak split come from our raidplan. Token colours are each player's class, read from the raidplan; the glyph is their role. Tanks and healers are as the raid lead gave them; whether a damage dealer is melee or ranged is inferred from class and spec. The narration was recorded before the roster was added: where the voice says "three damage dealers and one healer" or "tanks and melee" soak, follow the names on screen.</p>
+    <p>The room, positions and distances are a diagram, not a survey of the real room. The health and energy bars illustrate each step; they are not a fight timer. Guides disagree on exact cast timers, so none are quoted here: use your boss mod's bars.</p>
+    <p>The swap point comes from two sources: Method gives 30 to 40% healing reduction, and Mythic Trap gives 5% a stack in phase one, which makes 6 to 8 stacks. Mythic Trap lists 15% a stack in phase two; that figure has one source.</p>
+    <p>A fan-made guide. World of Warcraft is a trademark of Blizzard Entertainment, Inc.; this page is not affiliated with or endorsed by Blizzard. The narration is a synthetic voice.</p>
+  </div></details>
+</aside>
+</div>
+<audio id="narr" src="narration.mp3?v=12192216" preload="auto"></audio>
+<script src="../vendor/three.min.js?v=12192216"></script>
+<script src="timings.js?v=12192216"></script>
+<script src="../engine.js?v=12192216"></script>
+<script src="guide.js?v=12192216"></script>
+<script src="../ui.js?v=12192216"></script>
+</body>
+</html>

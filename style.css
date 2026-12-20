@@ -243,3 +243,27 @@ a{color:inherit;text-underline-offset:3px}
 .jb:hover{color:var(--text);text-decoration-color:var(--acc)}
 .bar p a{margin-left:12px;color:var(--muted);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .bar p a:hover{color:var(--text)}
+
+/* boss switcher (in each guide's header) and the home page */
+.bosses{display:flex;gap:0;margin-left:6px;border:1px solid var(--line);background:var(--well);flex:none}
+.bosses a{padding:7px 13px;font-size:14px;color:var(--muted);text-decoration:none;border-right:1px solid var(--line);white-space:nowrap}
+.bosses a:last-child{border-right:0}
+.bosses a:hover{color:var(--text);background:var(--raise)}
+.bosses a.on{color:var(--ink);background:var(--acc);font-weight:600}
+.bosses a.home{color:var(--faint)}
+.bar h1{white-space:nowrap}.bar .hn{flex:none}
+@media (max-width:1280px){.bosses a.home{display:none}}
+@media (max-width:760px){.bar{flex-wrap:wrap}.bar h1{white-space:normal}.bar .hn{flex:1 1 60%}}
+body.homep{display:block;min-height:100vh;overflow:auto;background:var(--bg)}
+.home{max-width:860px;margin:0 auto;padding:9vh 22px 40px}
+.home .kick{margin:0;color:var(--acc);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.home h1{margin:6px 0 8px;font:500 44px/1.05 var(--body)}
+.home .sub{margin:0 0 28px;color:var(--muted);font-size:17px}
+.cards2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.bcard{display:block;padding:20px 20px 18px;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--c);color:var(--text);text-decoration:none}
+.bcard:hover,.bcard:focus-visible{background:var(--raise);border-color:var(--c);outline:none}
+.bcard .n{font-size:13px;color:var(--c);text-transform:uppercase;letter-spacing:.04em}
+.bcard h2{margin:6px 0 8px;font:500 24px/1.15 var(--body)}
+.bcard p{margin:0 0 14px;color:var(--muted);font-size:15px;line-height:1.4}
+.bcard .meta{font-size:13px;color:var(--faint)}
+.home .fine{margin-top:34px;color:var(--faint);font-size:13px}
