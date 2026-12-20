@@ -602,5 +602,5 @@ const roster=ROSTER.map(([name,role,cls])=>{ const side=LEFT.includes(name)?'L':
   jobs.push([`5:37: ${GNAME[g]} group, preposition at ${GMARK[g]}`,'inter']);
   BITES.forEach((b,i)=>{ if(b.main.includes(name)) jobs.push([`${b.at}: Serpent's Bite soak ${i+1}, leech (${b.plat} platform)`,'p3']); else if(b.bk.includes(name)) jobs.push([`${b.at}: Serpent's Bite soak ${i+1}, backup leech`,'p3']); });
   return {id:I(name),name,role,cls:CLASSES[cls][0],col:CLASSES[cls][1],tags:[side==='L'?'Left':'Right',GNAME[g]].concat(q?['Egg']:[]),jobs}; });
-return {steps,cards,models,actors,raid,names:NAMES,cols:COLS,roster,key:'ulatek-me',audio:false,keyExtra:'<li><i class="sq" style="--c:#bfe89a"></i>Egg</li>',buildRoom,choreo,frame,health,energy:()=>0};
+return {steps,cards,models,actors,raid,names:NAMES,cols:COLS,roster,key:'ulatek-me',keyExtra:'<li><i class="sq" style="--c:#bfe89a"></i>Egg</li>',buildRoom,choreo,frame,health,energy:()=>0};
 })();

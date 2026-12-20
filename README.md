@@ -21,5 +21,5 @@ The raid's names, roles and assignments live at the top of `guide.js`: `ROSTER` 
 
 A second guide on the same engine lives in `ulatek/` (served at `/ulatek/`). It has its own
 `guide.js` (room, roster, the raid note's assignments, choreography) and `timings.js` (the script,
-with step lengths computed from reading speed, since it has captions and no narration). It reuses
+with step lengths computed from the length of each spoken sentence; `narration.mp3` is generated from that script with edge-tts). It reuses
 `engine.js`, `ui.js`, `style.css` and `vendor/` from the root.

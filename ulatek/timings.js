@@ -1,6 +1,6 @@
-// The script, one entry per step. There is no recorded narration for this guide, so the timings are worked out here from
-// the length of each sentence: the captions carry the script. A sentence written as [text, seconds] holds that much longer
-// while the scene plays something out.
+// The script, one entry per step. The narration is generated from it sentence by sentence; AUD holds the length of each
+// spoken sentence in seconds, and the timings are worked out from those. A sentence written as [text, seconds] holds that
+// much longer while the scene plays something out.
 const SCRIPT=[
 ['intro',[
  "Ula'tek, Mythic: three stages and an intermission, and nearly all of it is about eggs.",
@@ -125,9 +125,10 @@ const SCRIPT=[
  "Intermission: yellow at star, purple at diamond, blue at square.",
  "Stage three: stack, leech the bite, and point your arrow away from the raid."]]
 ];
+const AUD=[[5.1,6.01,2.72,4.71,3.24,4.19],[4.08,7.8,4.13,3.51,3.27],[4.16,4.11,3.59,3.73,5.1,5.01],[3.8,5.09,2.67,5.79,4.96,3.95,5.29],[4.41,4.43,4.64,3.94,4.93],[4.43,3.98,7.86,5.97,5.15,5.42,2.41,4.16,4.98],[4.64,4.54,5.07,5.04,4.38],[3.88,4.74,5.56,1.9,6.08,3.86,4.56,6.58],[3.1,10.96,9.66,4.43,3.31],[4.8,4.18,4.21,5.69,6.75,3.34,6.76,6.83,5.07,6.48],[6.17,6.64,6.33,3.41,6.21,3.88,7.82,6.35,3.68],[4.4,4.69,4.5,6.52],[4.43,4.86,6.51,7.61,6.79,4.6,11.06,4.43,3.14],[5.96,5.24,3.11,7.41,8.74,2.54,6.08,7.78,4.17,9.02,4.0],[3.95,3.6,3.34,1.9,6.46,2.92,4.0,4.56]];
 const TIM=[]; let _t=0;
-SCRIPT.forEach(([id,ss])=>{ const st={id,t0:+_t.toFixed(2),se:[]}; _t+=.7;
-  ss.forEach(x=>{ const s=Array.isArray(x)?x[0]:x, hold=Array.isArray(x)?x[1]:0, d=Math.max(2.4,s.split(' ').length/3.1+.6)+hold;
+SCRIPT.forEach(([id,ss],si)=>{ const st={id,t0:+_t.toFixed(2),se:[]}; _t+=.7;
+  ss.forEach((x,xi)=>{ const s=Array.isArray(x)?x[0]:x, hold=Array.isArray(x)?x[1]:0, est=Math.max(2.4,s.split(' ').length/3.1+.6), d=(typeof AUD==='undefined'?est:Math.max(AUD[si][xi],.9*est))+hold;
     st.se.push([+_t.toFixed(2),+(_t+d).toFixed(2),s]); _t+=d+.4; });
   _t+=.7; TIM.push(st); });
 const DUR=+_t.toFixed(2);
