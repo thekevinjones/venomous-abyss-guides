@@ -44,6 +44,8 @@ const ROSTER=[
 /* ---------------- the note's assignments ---------------- */
 const PICK=[['Melee','Disarmonia','Churdles'],['Left','Kagenawa','Lilpapslave'],['Right','Tarajas','Ashe'],['Far','Fancypantsz','Anty']];   // quadrant, centre, edge
 const PICKB=['Vandar','Darkovia','Shadowfears','Softtcore'];
+// One warlock on each side places a Demonic Gateway: the raid gates out to the ledges at 2:54 and back at 4:41.
+const GATE={L:'Shadowfears',R:'Softtcore'}, GPL=[-31,11], GLL=[-62,7];   // west gateway: platform end, ledge end; the east one is its mirror
 const S1E=['Disarmonia','Churdles','Tarajas','Lilpapslave','Fancypantsz'], S1F=['Kenkèn','Shieldchuker','Lilwoyer','Softtcore','Darkovia'];        // Right Soak #1
 const S2E=['Ashe','Kagenawa','Anty'], S2F=['Vandar','Drizzsmurfin','Feyarah','Temporalton','Shadowfears','Boomshkalaka'];                           // Left Soak #2
 const LEFT=['Shieldchuker','Fancypantsz','Lilwoyer','Darkovia','Kagenawa','Shadowfears','Boomshkalaka','Churdles','Drizzsmurfin','Lucali'];        // "Go square"
@@ -272,13 +274,13 @@ const steps=[
  {id:'set2', t:'Second egg set', sub:'1:45 to the first damage window', icon:'set2', short:'Triangle 2:14, diamond 2:17, then 66%', c:'#ff8a7a',
   li:[`${T('1:48')}: Fester Burst three, same spread`, `${T('1:50')}: ranged carriers pick up`, `<span class="my">Right Soak #1</span>Triangle, ${T('2:14')}`, `<span class="my">Left Soak #2</span>Diamond, ${T('2:17')}`, `Bubble straight after; dodge waves at ${T('2:26')}`, `Rage of the Shackled: ${T('66%')} or lower`]},
  {id:'sides', t:'Sides', sub:'2:54: split left and right', icon:'sides', short:'Left: square. Right: moon', c:'#9fd0ff',
-  li:[`<span class="my">Left, go square</span>${J(LEFT)}`, `<span class="my">Right, go moon</span>${J(RIGHT)}`, `${T('2:55')}: "Cookie", your healthstone`]},
+  li:[`A warlock gateway on each side takes you across: ${GATE.L} left, ${GATE.R} right`, `<span class="my">Left, go square</span>${J(LEFT)}`, `<span class="my">Right, go moon</span>${J(RIGHT)}`, `${T('2:55')}: "Cookie", your healthstone`]},
  {id:'ledge', t:'The ledges', sub:'Warden, Grasping Fangs, small eggs', icon:'ledge', short:'Defensives 3:25; small eggs 3:42', c:'#c58cff',
   li:[`Interrupt the Warden's Malice; first three shells by ${T('3:12')}`, `${T('3:25')}: "Defensives into Stack". One break, then five together at ${T('3:33')}`, `<span class="my">Left small eggs, 3:42</span>${J(SMALL.L)}`, `<span class="my">Right small eggs, 3:42</span>${J(SMALL.R)}`, `In lanes, three yards apart; into the cauldron together`, `Kill the Rawlings within ${T('25 s')}. ${T('3:49')}: "Potion"`]},
  {id:'bigeggs', t:'Big eggs and kicks', sub:'4:20 pickup, 4:32 cauldron', icon:'bigeggs', short:'Big eggs last; kick your mark', c:'#ffe07a',
   li:[`<span class="my">Left</span>Far egg: ${BIG.L.far}. Close egg: ${BIG.L.close}`, `<span class="my">Right</span>Far egg: ${BIG.R.far}. Close egg: ${BIG.R.close}`].concat(KICK.map(k=>`<span class="my">${CAPW(k[0])}</span>${k[1]} (kick and mark), then ${k[2]}, ${k[3]}`))},
- {id:'back', t:'Back to the platform', sub:'4:41: the second damage window', icon:'back', short:'Jump back; 44% or lower', c:'#ffd75e',
-  li:[`${T('4:41')}: jump back after the first kick`, `Jump 1: Fancypantsz. Jump 3: Fancypantsz grips Shieldchuker`, `Doomscales parked beside her; keep kicking`, `Target: ${T('44%')} or lower`]},
+ {id:'back', t:'Back to the platform', sub:'4:41: the second damage window', icon:'back', short:'Gate back; 44% or lower', c:'#ffd75e',
+  li:[`${T('4:41')}: take the gateway back after the first kick`, `Jump 1: Fancypantsz. Jump 3: Fancypantsz grips Shieldchuker`, `Doomscales parked beside her; keep kicking`, `Target: ${T('44%')} or lower`]},
  {id:'inter', t:'Intermission', sub:'5:37: three soak groups', icon:'inter', short:'Yellow star, purple diamond, blue square', c:'#d9b8ff',
   li:Object.keys(GROUPS).map(g=>`<span class="my">${GNAME[g]}, at ${GMARK[g]}</span>${J(GROUPS[g])}`).concat([`Eight slams, an egg into each; three patterns, called by macro`, `Then the platform shatters into four`])},
  {id:'p3', t:"Serpent's Bite", sub:'Stage three: four platforms', icon:'p3', short:'Stack, leech, arrows away', c:'#ff6b5e',
@@ -496,15 +498,21 @@ function choreo(){
   show('boss',P('sides',0)+1,0); show('tail',P('sides',0)+1,0); burst(P('sides',0)+1,[0,-38],'#9fe870',12);
   card('sides',sd1-.2,E('sides')-.2);
   const ARR=(s,k)=>MIR[s]([-69-(k%5)*3.45,-8-Math.floor(k/5)*3.3]);
-  LEFT.forEach((n,k)=>{ go(n,sd1+.4+k*.05,sd1+2.6+k*.05,cluster([-21,10],k)); go(n,sd3+.5+k*.09,sd3+4.2+k*.09,ARR('L',k),[[-38,11],[-57,0]]); });
-  RIGHT.forEach((n,k)=>{ go(n,sd2+.4+k*.05,sd2+2.6+k*.05,cluster([21,10],k)); go(n,sd3+.5+k*.09,sd3+4.2+k*.09,ARR('R',k),[[38,11],[57,0]]); });
+  // through a gateway: walk to one end, appear at the other, walk on. Returns when the player steps out.
+  const gateTrip=(n,k,s,t,back)=>{ const a=MIR[s](back?GLL:GPL), b=MIR[s](back?GPL:GLL), t1=t+1.3+k*.12; go(n,t+k*.04,t1,a); mv(I(n),t1,t1+.25,b,[],{lin:1}); return t1+.25; };
+  const gates=(t0,t1)=>draw(t=>{ const a=env(t,t0,t1,.4,.4); if(a<=0) return; ['L','R'].forEach(s=>{ const p=MIR[s](GPL), q=MIR[s](GLL);
+    beam(p,q,.3,'#b48cff',a*.7,{dash:1.2,sp:2.4}); [p,q].forEach(c=>{ ring(c,2.7,'#b48cff',a,{w:.4,glow:1,fill:.22}); ring(c,1.5+.4*Math.sin(t*5),'#7dff9a',a*.8,{w:.2}); }); }); });
+  LEFT.forEach((n,k)=>{ go(n,sd1+.4+k*.05,sd1+2.6+k*.05,cluster([-21,10],k)); { const o=gateTrip(n,k,'L',sd3+.5); go(n,o,o+1.6,ARR('L',k)); } });
+  RIGHT.forEach((n,k)=>{ go(n,sd2+.4+k*.05,sd2+2.6+k*.05,cluster([21,10],k)); { const o=gateTrip(n,k,'R',sd3+.5); go(n,o,o+1.6,ARR('R',k)); } });
   names(IDS(LEFT),sd1,sd2); names(IDS(RIGHT),sd2,sd3);
   lab(P('sides',0)+.3,sd1-.2,'2:54  she dives','boss',0,-8,'#dff7c9');
   lab(sd1+.3,sd3-.2,'Left: "Go square"',MK.square,-30,60,MKC.square); lab(sd2+.3,sd3-.2,'Right: "Go moon"',MK.moon,30,60,MKC.moon);
   lab(sd3+.6,E('sides')-.3,'Left ledge',[-75,2],0,-60,'#9fd0ff'); lab(sd3+.6,E('sides')-.3,'Right ledge',[75,2],0,-60,'#9fd0ff');
   lab(P('sides',4)+.2,E('sides')-.3,'2:55  "Cookie": healthstone',[0,0],0,-10,'#8fe3a8'); allHit(P('sides',4)+.8,'#8fe3a8',.9);
   draw(t=>{ const a=env(t,sd1,sd3+.6,.3,.4); if(a>0) ring(MK.square,5,MKC.square,a,{w:.45,glow:1}); const b=env(t,sd2,sd3+.6,.3,.4); if(b>0) ring(MK.moon,5,MKC.moon,b,{w:.45,glow:1});
-    const c=env(t,sd3,E('sides')-.3,.3,.4); if(c>0){ arrow([-37,11],[-56,0],'#9fd0ff',c,{w:.8,head:3,dash:2}); arrow([37,11],[56,0],'#9fd0ff',c,{w:.8,head:3,dash:2}); } });
+  });
+  gates(sd3-.6,E('sides')-.3); names(IDS([GATE.L,GATE.R]),sd3-.6,sd3+1.6);
+  ['L','R'].forEach(s=>lab(sd3-.3,sd3+3,'Gateway: '+GATE[s],MIR[s](GPL),0,44,'#d9b8ff'));
 
   /* ---------------- 10. The ledges ---------------- */
   const l0=P('ledge',0), l1=P('ledge',1), l2=P('ledge',2), l3=P('ledge',3), l4=P('ledge',4), l5=P('ledge',5), l6=P('ledge',6), l7=P('ledge',7), l8=P('ledge',8), l9=P('ledge',9);
@@ -600,9 +608,9 @@ function choreo(){
   mv('boss',k0,k0+.01,BE); face('boss',k0,[0,0]); show('boss',k0+1.4,1); burst(k0+1.4,[38,0],'#9fe870',12);
   const AMP={'Kenkèn':[30,9],'Shieldchuker':[30,-9],'Churdles':[33,-3.2],'Disarmonia':[33,3.2],'Lilwoyer':[29.5,-1.6],'Lucali':[29.5,2]};
   ALLN.filter(n=>!AMP[n]).forEach((n,k)=>AMP[n]=add(BE,pol(180-47+94*k/13,k%2?21:27)));
-  RIGHT.forEach((n,k)=>go(n,k0+.8+k*.07,k0+4.4+k*.07,AMP[n],[[57,0],[38,11]]));
-  LEFT.filter(n=>n!=='Fancypantsz'&&n!=='Shieldchuker').forEach((n,k)=>go(n,k0+1.5+k*.07,k0+5.4+k*.07,AMP[n],[[-57,0],[-38,11]]));
-  go('Fancypantsz',k0+.5,k0+2.8,[-30,10],[[-57,0],[-38,11]]); go('Shieldchuker',k0+.6,k0+1.8,[-61.5,0]);
+  RIGHT.forEach((n,k)=>{ const o=gateTrip(n,k,'R',k0+.8,1); go(n,o,o+1.6,AMP[n]); });
+  LEFT.filter(n=>n!=='Fancypantsz'&&n!=='Shieldchuker').forEach((n,k)=>{ const o=gateTrip(n,k+1,'L',k0+1.5,1); go(n,o,o+1.6,AMP[n]); });
+  { const o=gateTrip('Fancypantsz',0,'L',k0+.5,1); go('Fancypantsz',o,o+.8,[-30,10]); } go('Shieldchuker',k0+.6,k0+1.8,[-61.5,0]);
   mv('d3',k0+1,k0+4.8,[34,13],[[57,0],[38,11]]); mv('d4',k0+1.2,k0+5,[37,8],[[57,0],[38,11]]); mv('d1',k0+.8,k0+2,[-64,-4]); mv('d2',k0+.8,k0+2,[-64,4]);
   mv(I('Shieldchuker'),GR,GR+.6,[-31,12],[],{lin:1}); hit(GR+.6,I('Shieldchuker'),'#ffffff',1.2);
   go('Fancypantsz',k2+.2,k2+2.6,AMP['Fancypantsz']); go('Shieldchuker',k2+.2,k2+2.8,AMP['Shieldchuker']);
@@ -611,10 +619,11 @@ function choreo(){
   channel(k2+3.6,k2+5.6,'Anguished Cry','bigeggs',{col:'#6fd6e8',secs:0,stop:k2+5,stopText:'Interrupted'});
   allHit(k3+1.2,'#ffd75e',1.1); flt(k3+1.3,[24,0],'Bloodlust','y');
   names(IDS(['Fancypantsz','Shieldchuker']),k1,k2+2.6);
-  lab(k0+.3,k1-.2,'4:41  jump back',[0,0],0,-10,'#ffd75e'); lab(k1+.3,GR-.6,'Jump 1: Fancypantsz',I('Fancypantsz'),0,-36,'#ffffff'); lab(GR-.5,k2-.2,'Jump 3: "Grip" Shieldchuker',I('Shieldchuker'),0,-36,'#ffffff');
+  lab(k0+.3,k1-.2,'4:41  gateway back',[0,0],0,-10,'#ffd75e'); lab(k1+.3,GR-.6,'Jump 1: Fancypantsz',I('Fancypantsz'),0,-36,'#ffffff'); lab(GR-.5,k2-.2,'Jump 3: "Grip" Shieldchuker',I('Shieldchuker'),0,-36,'#ffffff');
   lab(k2+2.8,k3-.2,'Doomscales: two each side of her; keep kicking','boss',0,-8,'#9fe7f3');
   lab(k3+.3,E('back')-.3,'Second damage window: 44% or lower','boss',0,-8,'#ffcf9a');
-  draw(t=>{ const a=env(t,k0,k1+1,.3,.5); if(a>0){ arrow([-56,0],[-37,11],'#ffd75e',a,{w:.8,head:3,dash:2}); arrow([56,0],[37,11],'#ffd75e',a,{w:.8,head:3,dash:2}); }
+  gates(k0-.2,k2);
+  draw(t=>{
     const g=env(t,GR-.8,GR+.7,.2,.2); if(g>0) beam(posOf(I('Fancypantsz'),t),posOf(I('Shieldchuker'),t),.5,'#ffffff',g,{dash:1,sp:3});
     const k=env(t,k2+3.2,k3,.3,.3); if(k>0) KICK.forEach(q=>{ const d=Object.keys(DM).find(x=>DM[x]===q[0]); q.slice(1).forEach((n,i)=>{ const p=posOf(I(n),t); beam(p,posOf(d,t),i?.14:.28,MKC[q[0]],k*(i?.5:.9),{dash:.6,sp:1.6}); }); });
     const h=env(t,k3,E('back')-.2,.4,.4); if(h>0) ring(BE,7+1.2*Math.sin(t*6),'#ffb366',h,{w:.6,glow:1,fill:.12}); });
@@ -693,7 +702,7 @@ function choreo(){
   recapSlate({t0:S('recap'), title:"Mythic Ula'tek: the fight", items:[
     ['eggs','Eight carriers, never within three yards of each other',P('recap',0)],['fester','Inside every bubble; carriers spread around the add',P('recap',1)],
     ['soaks','Two soaks per egg set: carriers spread in, fillers get in',P('recap',2)],['sides','Left goes square, right goes moon',P('recap',3)],
-    ['ledge','Defensives for the break; small eggs 3:42, big eggs 4:20, cauldron 4:32',P('recap',4)],['bigeggs','Kick your marked Doomscale; jump back at 4:41',P('recap',5)],
+    ['ledge','Defensives for the break; small eggs 3:42, big eggs 4:20, cauldron 4:32',P('recap',4)],['bigeggs','Kick your marked Doomscale; gate back at 4:41',P('recap',5)],
     ['inter','Yellow at star, purple at diamond, blue at square',P('recap',6)],['p3','Stack, leech the bite, arrows away from the raid',P('recap',7)]]});
   cam(S('recap')-.3,3,0,170,60,0,0); cam(S('recap')+3,40,26,170,60,0,0);
 }
@@ -718,6 +727,7 @@ const roster=ROSTER.map(([name,role,cls])=>{ const side=LEFT.includes(name)?'L':
   else if(S2E.includes(name)) jobs.push(['0:43 and 2:17: Left Soak #2, spread in with your egg','soaks']); else if(S2F.includes(name)) jobs.push(['0:43 and 2:17: Left Soak #2, get in as filler','soaks']);
   else jobs.push(['Tentacle soaks: not on either list in the note','soaks']);
   jobs.push([side==='L'?'2:54: left side, go square':'2:54: right side, go moon','sides']);
+  if(name===GATE.L||name===GATE.R) jobs.push(['Place the gateway to your ledge at 2:54, and back at 4:41','sides']);
   if(SMALL[side].includes(name)) jobs.push([`3:42: pick up a small egg, ${side==='L'?'left':'right'} side`,'ledge']);
   ['far','close'].forEach(w=>{ if(BIG[side][w]===name) jobs.push([`4:20: ${side==='L'?'left':'right'} ${w} big egg; cauldron at 4:32`,'bigeggs']); });
   KICK.forEach(k=>{ const i=k.indexOf(name); if(i>0) jobs.push([`Anguished Cry on ${k[0]}: ${i===1?'kick and mark the add':'backup kick'}`,'bigeggs']); });
