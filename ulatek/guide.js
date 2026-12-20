@@ -27,42 +27,54 @@ Object.assign(ICONS,{
   inter:['#2b2140','#d9b8ff','<circle cx="8" cy="9" r="3.4" fill="#ffe14d"/><circle cx="24" cy="23" r="3.4" fill="#c77dff"/><circle cx="8" cy="23" r="3.4" fill="#4da3ff"/><path d="M13 9h10M13 23h6" stroke="C" stroke-width="2" stroke-linecap="round"/>'],
   p3:['#3a1313','#ff6b5e','<path d="M16 3v26M3 16h26" stroke="#3a1313" stroke-width="4"/><path d="M5 5h9v9H5zM18 5h9v9h-9zM5 18h9v9H5zM18 18h9v9h-9z" fill="none" stroke="C" stroke-width="2"/>']
 });
-const GUIDE=(()=>{
+const BUILD=PLAN=>{
 const T=s=>`<span class="t">${s}</span>`;
 /* ---------------- the raid ---------------- */
 const CLASSES={dk:['Death Knight','#C41E3A'], dh:['Demon Hunter','#A330C9'], druid:['Druid','#FF7C0A'], evoker:['Evoker','#33937F'], hunter:['Hunter','#AAD372'],
   mage:['Mage','#3FC7EB'], monk:['Monk','#00FF98'], paladin:['Paladin','#F48CBA'], priest:['Priest','#FFFFFF'], rogue:['Rogue','#FFF468'],
-  shaman:['Shaman','#0070DD'], warlock:['Warlock','#8788EE'], warrior:['Warrior','#C69B6D']};
-// One row per player: [name, role, class]. The twenty are the note's invite list.
-const ROSTER=[
+  shaman:['Shaman','#0070DD'], warlock:['Warlock','#8788EE'], warrior:['Warrior','#C69B6D'], unknown:['Class not known','#9aa3a0']};
+// One row per player the guide knows: [name, role, class]. Who is in the fight, and every assignment below, comes from the
+// note: ulatek/plan.js is generated from ulatek/note.txt by tools/note/parse.js. A new raider needs a row here.
+const KNOWN=[
   ['Kenkèn','tank','dk'], ['Shieldchuker','tank','paladin'],
   ['Boomshkalaka','healer','druid'], ['Drizzsmurfin','healer','shaman'], ['Feyarah','healer','shaman'], ['Temporalton','healer','evoker'],
   ['Churdles','melee','monk'], ['Disarmonia','melee','paladin'], ['Lilwoyer','melee','warrior'], ['Lucali','melee','dk'],
-  ['Anty','ranged','mage'], ['Ashe','ranged','hunter'], ['Darkovia','ranged','druid'], ['Fancypantsz','ranged','priest'], ['Kagenawa','ranged','evoker'],
+  ['Anty','ranged','mage'], ['Ashe','ranged','hunter'], ['Badowlands','ranged','priest'], ['Darkovia','ranged','druid'], ['Fancypantsz','ranged','priest'], ['Kagenawa','ranged','evoker'],
   ['Lilpapslave','ranged','shaman'], ['Shadowfears','ranged','warlock'], ['Softtcore','ranged','warlock'], ['Tarajas','ranged','druid'], ['Vandar','ranged','hunter']
 ];
-/* ---------------- the note's assignments ---------------- */
-const PICK=[['Melee','Disarmonia','Churdles'],['Left','Kagenawa','Lilpapslave'],['Right','Tarajas','Ashe'],['Far','Fancypantsz','Anty']];   // quadrant, centre, edge
-const PICKB=['Vandar','Darkovia','Shadowfears','Softtcore'];
+if(!PLAN) throw new Error('ulatek/plan.js is missing: run tools/note/parse.js');
+// A name the guide has no row for is drawn as a grey ranged player until a row is added above.
+const STRANGERS=PLAN.roster.filter(n=>!KNOWN.some(r=>r[0]===n));
+const ROSTER=KNOWN.filter(r=>PLAN.roster.includes(r[0])).concat(STRANGERS.map(n=>[n,'ranged','unknown']));
+/* ---------------- the note's assignments (from plan.js) ---------------- */
+const PICK=['Melee','Left','Right','Far'].map(q=>[q,PLAN.pick[q].centre,PLAN.pick[q].edge]);   // quadrant, centre, edge
+const PICKB=PLAN.pickBackup;
+const S1E=PLAN.soaks[1].eggs, S1F=PLAN.soaks[1].filler;        // Right Soak #1
+const S2E=PLAN.soaks[2].eggs, S2F=PLAN.soaks[2].filler;        // Left Soak #2
+const LEFT=PLAN.sides.L.players, RIGHT=PLAN.sides.R.players;   // "Go square", "Go moon"
+const SIDEOF=n=>LEFT.includes(n)?'L':'R';
+const TANKS=ROSTER.filter(r=>r[1]==='tank').map(r=>r[0]), TK1=TANKS[0], TK2=TANKS[1];
+const TANK={L:LEFT.find(n=>TANKS.includes(n)), R:RIGHT.find(n=>TANKS.includes(n))};
+if(TANKS.length!==2||!TANK.L||!TANK.R) throw new Error('the guide needs two tanks, one on each side');
 // One warlock on each side places a Demonic Gateway: the raid gates out to the ledges at 2:54 and back at 4:41.
-const GATE={L:'Shadowfears',R:'Softtcore'}, GPL=[-31,11], GLL=[-62,7];   // west gateway: platform end, ledge end; the east one is its mirror
-const S1E=['Disarmonia','Churdles','Tarajas','Lilpapslave','Fancypantsz'], S1F=['Kenkèn','Shieldchuker','Lilwoyer','Softtcore','Darkovia'];        // Right Soak #1
-const S2E=['Ashe','Kagenawa','Anty'], S2F=['Vandar','Drizzsmurfin','Feyarah','Temporalton','Shadowfears','Boomshkalaka'];                           // Left Soak #2
-const LEFT=['Shieldchuker','Fancypantsz','Lilwoyer','Darkovia','Kagenawa','Shadowfears','Boomshkalaka','Churdles','Drizzsmurfin','Lucali'];        // "Go square"
-const RIGHT=['Kenkèn','Softtcore','Disarmonia','Anty','Tarajas','Feyarah','Temporalton','Ashe','Vandar','Lilpapslave'];                             // "Go moon"
-const SMALL={L:['Fancypantsz','Lucali','Shieldchuker','Shadowfears','Darkovia','Lilwoyer','Churdles'], R:['Ashe','Softtcore','Kenkèn','Disarmonia','Lilpapslave','Tarajas','Vandar','Anty']};
-const SMALL2={L:['Shieldchuker','Churdles'], R:['Kenkèn','Anty']};      // shown taking the two small eggs in the second section (the note does not say who)
-const BIG={L:{far:'Drizzsmurfin',close:'Kagenawa'}, R:{far:'Temporalton',close:'Anty'}};
-const KICK=[['skull','Shieldchuker','Kagenawa','Fancypantsz'],['moon','Lilwoyer','Disarmonia','Tarajas'],['diamond','Kenkèn','Anty','Darkovia'],['cross','Lilpapslave','Lucali','Ashe']];   // mark, kick and mark, then the two lines behind
-const GROUPS={Y:['Shieldchuker','Disarmonia','Lilwoyer','Lucali','Churdles','Shadowfears'], P:['Anty','Kagenawa','Lilpapslave','Softtcore','Vandar','Drizzsmurfin','Boomshkalaka'], B:['Kenkèn','Tarajas','Darkovia','Fancypantsz','Ashe','Temporalton','Feyarah']};
+const lock=L=>L.find(n=>ROSTER.find(r=>r[0]===n)[2]==='warlock')||null;
+const GATE={L:lock(LEFT),R:lock(RIGHT)}, GPL=[-31,11], GLL=[-62,7];   // west gateway: platform end, ledge end; the east one is its mirror
+const SMALL={L:PLAN.small.L, R:PLAN.small.R};
+// shown taking the two small eggs in the second section (the note does not say who): the side's tank if listed, then the end of the list
+const two=s=>{ const a=SMALL[s], t=a.includes(TANK[s])?[TANK[s]]:[]; return t.concat(a.filter(n=>!t.includes(n)).slice(t.length-2)); };
+const SMALL2={L:two('L'), R:two('R')};
+const BIG=PLAN.big;
+// mark, kick and mark, then the lines behind. The two adds whose first kicker is on the left ledge come first.
+const KICK=Object.entries(PLAN.kicks).map(([m,k])=>[m,k.lead].concat(k.then)).sort((a,b)=>(SIDEOF(a[1])==='L'?0:1)-(SIDEOF(b[1])==='L'?0:1));
+if(KICK.filter(k=>SIDEOF(k[1])==='L').length!==2) throw new Error('the guide draws two marked Doomscales on each ledge: two "Kick and mark" players must be on each side');
+const GROUPS={Y:PLAN.groups.star, P:PLAN.groups.diamond, B:PLAN.groups.square};
+if(!GROUPS.Y||!GROUPS.P||!GROUPS.B) throw new Error('intermission groups must be at star, diamond and square');
 const GNAME={Y:'Yellow',P:'Purple',B:'Blue'}, GMARK={Y:'star',P:'diamond',B:'square'}, GCOL={Y:'#ffe14d',P:'#c77dff',B:'#4da3ff'};
 const PATTERNS=[
   [['star','Y'],['diamond','P'],['square','B'],['skull','Y'],['triangle','P'],['circle','Y'],['cross','B'],['moon','P']],
   [['triangle','P'],['circle','Y'],['cross','B'],['moon','P'],['star','Y'],['diamond','P'],['square','B'],['skull','Y']],
   [['cross','Y'],['diamond','P'],['triangle','B'],['circle','Y'],['skull','P'],['square','B'],['star','Y'],['moon','P']]];
-const BITES=[{at:'6:43',plat:'north',main:['Kenkèn','Tarajas','Anty','Fancypantsz'],bk:['Vandar','Shadowfears']},
-  {at:'7:47',plat:'west',main:['Kenkèn','Shieldchuker','Disarmonia'],bk:['Ashe','Softtcore']},
-  {at:'9:31',plat:'east',main:['Kenkèn','Shieldchuker','Drizzsmurfin','Temporalton'],bk:['Churdles','Darkovia']}];
+const BITES=PLAN.bites.map((b,i)=>({at:b.at,plat:['north','west','east'][i],main:b.main,bk:b.backup}));
 
 const ROLEN={tank:0,healer:0,melee:0,ranged:0}, IDOF={}, NAMES={}, COLS={};
 ROSTER.forEach(([name,role,cls])=>{ if(!(role in ROLEN)) throw new Error('unknown role: '+role); if(!CLASSES[cls]) throw new Error('unknown class: '+cls); const n=ROLEN[role]++; const id=role==='tank'?(n?'ot':'mt'):role[0]+(n+1); IDOF[name]=id; NAMES[id]=name; COLS[id]=CLASSES[cls][1]; });
@@ -80,15 +92,23 @@ const CAPW=s=>s[0].toUpperCase()+s.slice(1);
 const IN=m=>toward(MK[m],[0,0],3.5);                       // where a soak at a marker is centred
 const BN=[0,-43], TLP=[14,-41], TB=[0,-33], TT=[11,-32];   // her head and her tail on the north rim; the tank spot at each
 const BE=[43,0];                                           // where she surfaces for the second damage window
-const BASE={'Kenkèn':TB,'Shieldchuker':TT,'Churdles':[-6,-28],'Disarmonia':[-2,-26],'Lilwoyer':[4,-27],'Lucali':[7,-25],
-  'Boomshkalaka':[-10,-8],'Drizzsmurfin':[9,-9],'Feyarah':[-7,8],'Temporalton':[8,9],
-  'Anty':[-1,18],'Ashe':[20,-2],'Darkovia':[-17,-14],'Fancypantsz':[2,4],'Kagenawa':[-15,0],'Lilpapslave':[-22,7],'Shadowfears':[15,14],'Softtcore':[-13,15],'Tarajas':[13,2],'Vandar':[21,8]};
-const EGGP={'Disarmonia':[-2,-14],'Churdles':[-9,-31],'Kagenawa':[-13,3],'Lilpapslave':[-31,2],'Tarajas':[13,-3],'Ashe':[31,-2],'Fancypantsz':[2,13],'Anty':[-2,31]};
-const FOFF={'Disarmonia':[-3,-6],'Churdles':[3,-6],'Kagenawa':[-7.5,0],'Anty':[-2.8,0],'Fancypantsz':[2.8,0],'Ashe':[7.5,0],'Lilpapslave':[-3,6],'Tarajas':[3,6]};   // the raidplan's spread round the add
+// Where each player stands at the pull, by role, in roster order.
+const SLOT={melee:[[-6,-28],[-2,-26],[4,-27],[7,-25],[-9,-25],[10,-27]], healer:[[-10,-8],[9,-9],[-7,8],[8,9],[0,-4],[0,12]],
+  ranged:[[-1,18],[20,-2],[-17,-14],[2,4],[-15,0],[-22,7],[15,14],[-13,15],[13,2],[21,8],[-8,22],[8,22],[18,-12],[-20,-6]]};
+const BASE={[TK1]:TB,[TK2]:TT}; { const c={melee:0,healer:0,ranged:0}; ROSTER.forEach(([n,r])=>{ if(r!=='tank') BASE[n]=SLOT[r][c[r]++%SLOT[r].length]; }); }
+// Egg and Fester Burst spots by quadrant: [centre carrier, edge carrier]. The spread is the raidplan's, round the add.
+const EGGQ={Melee:[[-2,-14],[-9,-31]],Left:[[-13,3],[-31,2]],Right:[[13,-3],[31,-2]],Far:[[2,13],[-2,31]]}, FOFQ={Melee:[[-3,-6],[3,-6]],Left:[[-7.5,0],[-3,6]],Right:[[3,6],[7.5,0]],Far:[[2.8,0],[-2.8,0]]};
+const EGGP={}, FOFF={}; PICK.forEach(([q,c,e])=>{ EGGP[c]=EGGQ[q][0]; EGGP[e]=EGGQ[q][1]; FOFF[c]=FOFQ[q][0]; FOFF[e]=FOFQ[q][1]; });
+// Everyone without an egg stands inside the bubble: Left Soak #2 players north of the add, the rest south.
+const NOEGG=ALLN.filter(n=>!CARR.includes(n)), FILLN=NOEGG.filter(n=>S2E.includes(n)||S2F.includes(n)), FILLS=NOEGG.filter(n=>!FILLN.includes(n));
+const IN1=n=>S1E.includes(n)||S1F.includes(n);                // their egg pops in soak #1
+const UNSOAKED=ALLN.filter(n=>![S1E,S1F,S2E,S2F].some(l=>l.includes(n)));   // on no soak row in the note
 const FSOUTH=[[0,3.6],[-5.4,3],[5.4,3],[0,8.6],[-6.6,6],[6.6,6]], FNORTH=[[0,-3.6],[-5.4,-3],[5.4,-3],[0,-8.6],[-6.6,-6],[6.6,-6]];
-// Wretches always hatch in the exact middle of the platform, and the first Fester Burst of each set is cast there.
-const FB1=[0,0], FB3=[0,0], WM=[5,-27], FB4=[0,25], WOMB=[0,0], SOAKLAB=[21,0];
+// Wretches always hatch in the exact middle of the platform. We pull each one to that set's first tentacle slam, so its one
+// Fester Burst is cast there, and kill it before it can cast again.
+const WOMB=[0,0], SOAKLAB=[21,0];
 const SK1=IN('moon'), SK2=IN('skull'), SK3=IN('triangle'), SK4=IN('diamond');
+const FB1=SK1, FB3=SK3;
 const DZ=[17,25];                                          // where the egg rules are demonstrated
 // the west ledge; the east one is its mirror
 // Diagram distances. Enter from the pool, then turn through the first gate.
@@ -266,15 +286,15 @@ const steps=[
  {id:'pickup', t:'Pick up egg', sub:'0:30 and 1:50', icon:'pickup', short:'Eight carriers, four quadrants', c:'#bfe89a',
   li:PICK.map(q=>`<span class="my">${q[0]}</span>${q[1]} (centre), ${q[2]} (edge)`).concat([`<span class="my">Backup</span>${J(PICKB)}`, `Only one egg in your quadrant: the centre carrier finds a spare`])},
  {id:'fester', t:'Fester Burst', sub:'0:37 and 1:48: spread around the add', icon:'fester', short:'In the bubble; carriers spread', c:'#c8f06a',
-  li:[`The Wretch's bubble: ${T('10 yards')}. Outside it: a heavy hit and a ${T('12 s')} poison`, `<span class="my">Carriers</span>Spread around the add, in your fixed spot: ${J(CARR)}`, `Only casts one and three need the spread`]},
+  li:[`The Wretch's bubble: ${T('10 yards')}. Outside it: a heavy hit and a ${T('12 s')} poison`, `<span class="my">Carriers</span>Spread around the add, in your fixed spot: ${J(CARR)}`, `We pull each Wretch to that set's first tentacle soak`, `One bubble per Wretch: we kill it before it casts again`]},
  {id:'soaks', t:'Tentacle soaks', sub:'0:40 and 0:43', icon:'soaks', short:'Carriers spread in, fillers get in', c:'#8fe9ff',
   li:[`Two slams, ${T('3 s')} apart; more players inside, less damage`, `<span class="my">Right Soak #1, eggs</span>${J(S1E)}`, `<span class="my">Right Soak #1, fillers</span>${J(S1F)}`, `<span class="my">Left Soak #2, eggs</span>${J(S2E)}`, `<span class="my">Left Soak #2, fillers</span>${J(S2F)}`, `First set: moon then skull, or cross then square`]},
  {id:'waves', t:'Caustic Waves', sub:'And the tanks', icon:'waves', short:'Opposite the pulled wing; melee at 1:07', c:'#6fe8a8',
-  li:[`She pulls one wing back: a row of crescent waves crosses from that side`, `Go to the far side and stand in the gaps between them`, `The next row comes from the opposite wing`, `Her tail casts at the same time: single waves, three on Mythic`, `A hit stacks a poison; a wave through a carrier is a Viper`, `${T('1:07')}: stack in melee for Fester Burst two`, `<span class="my">Tanks</span>Mother's Wrath stacks Stone Venom: trade places on high stacks`]},
+  li:[`She pulls one wing back: a row of crescent waves crosses from that side`, `Go to the far side and stand in the gaps between them`, `The next row comes from the opposite wing`, `Her tail casts at the same time: single waves, three on Mythic`, `A hit stacks a poison; a wave through a carrier is a Viper`, `The Wretch is dead before ${T('1:07')}: no second bubble`, `<span class="my">Tanks</span>Mother's Wrath stacks Stone Venom: trade places on high stacks`]},
  {id:'set2', t:'Second egg set', sub:'1:45 to the first damage window', icon:'set2', short:'Triangle 2:14, diamond 2:17, then 66%', c:'#ff8a7a',
-  li:[`${T('1:48')}: Fester Burst three, same spread`, `${T('1:50')}: ranged carriers pick up`, `<span class="my">Right Soak #1</span>Triangle, ${T('2:14')}`, `<span class="my">Left Soak #2</span>Diamond, ${T('2:17')}`, `Bubble straight after; dodge waves at ${T('2:26')}`, `Rage of the Shackled: ${T('66%')} or lower`]},
+  li:[`${T('1:48')}: Fester Burst at triangle, same spread`, `${T('1:50')}: ranged carriers pick up`, `<span class="my">Right Soak #1</span>Triangle, ${T('2:14')}`, `<span class="my">Left Soak #2</span>Diamond, ${T('2:17')}`, `Wretch dead, no second bubble; dodge waves at ${T('2:26')}`, `Rage of the Shackled: ${T('66%')} or lower`]},
  {id:'sides', t:'Sides', sub:'2:54: split left and right', icon:'sides', short:'Left: square. Right: moon', c:'#9fd0ff',
-  li:[`A warlock gateway on each side takes you across: ${GATE.L} left, ${GATE.R} right`, `<span class="my">Left, go square</span>${J(LEFT)}`, `<span class="my">Right, go moon</span>${J(RIGHT)}`, `${T('2:55')}: "Cookie", your healthstone`]},
+  li:[`A warlock gateway on each side takes you across`+(GATE.L&&GATE.R?`: ${GATE.L} left, ${GATE.R} right`:''), `<span class="my">Left, go square</span>${J(LEFT)}`, `<span class="my">Right, go moon</span>${J(RIGHT)}`, `${T('2:55')}: "Cookie", your healthstone`]},
  {id:'ledge', t:'The ledges', sub:'Warden, Grasping Fangs, small eggs', icon:'ledge', short:'Defensives 3:25; small eggs 3:42', c:'#c58cff',
   li:[`Interrupt the Warden's Malice; first three shells by ${T('3:12')}`, `${T('3:25')}: "Defensives into Stack". One break, then five together at ${T('3:33')}`, `<span class="my">Left small eggs, 3:42</span>${J(SMALL.L)}`, `<span class="my">Right small eggs, 3:42</span>${J(SMALL.R)}`, `In lanes, three yards apart; into the cauldron together`, `Kill the Rawlings within ${T('25 s')}. ${T('3:49')}: "Potion"`]},
  {id:'bigeggs', t:'Big eggs and kicks', sub:'4:20 pickup, 4:32 cauldron', icon:'bigeggs', short:'Big eggs last; kick your mark', c:'#ffe07a',
@@ -348,7 +368,7 @@ function choreo(){
   cam(r0-.3,2.4,0,132,66,0,0); cam(P('room',2)-.3,2.2,0,86,40,4,-24); cam(P('room',4)-.3,2.2,0,128,62,0,-2);
   [['star','circle'],['skull','moon'],['diamond','triangle'],['square','cross']].forEach((pr,i)=>pr.forEach(m=>lab(P('room',1)+i*(PE('room',1)-P('room',1))/4.4,P('room',2)-.2,CAPW(m),toward(MK[m],[0,0],-1),0,i===2?26:-26,MKC[m])));
   lab(P('room',2)+.3,P('room',4)-.2,"Ula'tek",'boss',0,-8,'#dff7c9'); lab(P('room',2)+1.6,P('room',4)-.2,'Her tail','tail',40,-4,'#dff7c9');
-  names(IDS(['Kenkèn','Shieldchuker']),P('room',3),E('room')); lab(P('room',3)+.3,P('room',4)-.2,'One tank on each, always',[5,-32],0,40,'#b9d8ff');
+  names(IDS(TANKS),P('room',3),E('room')); lab(P('room',3)+.3,P('room',4)-.2,'One tank on each, always',[5,-32],0,40,'#b9d8ff');
   lab(P('room',4)+.3,E('room')-.3,'Everyone else: loosely spread',[0,4],0,-80,'#dcc8ff');
   draw(t=>{ const a=env(t,P('room',0)+.3,P('room',2)-.2,.4,.4); if(a>0) Object.keys(MK).forEach(n=>ring(MK[n],3.4,MKC[n],a,{w:.35,glow:.8}));
     const b=env(t,P('room',3),P('room',4)-.2,.3,.3); if(b>0) ['mt','ot'].forEach(x=>ring(posOf(x,t),2,'#66b3ff',b,{w:.4,glow:1}));
@@ -378,13 +398,13 @@ function choreo(){
   /* ---------------- 4. Pick up egg ---------------- */
   const pk=S('pickup'), GO=P('pickup',0)+.9; rw('pickup',pk+.15);
   cam(pk-.3,2.2,0,132,68,0,0);
-  CARR.forEach((n,k)=>{ go(n,GO+k*.08,GO+1.7+k*.08,EGGP[n]); show(EG[k],GO+1.6+k*.08,0); carry(n,GO+1.7+k*.08,S1E.includes(n)?SL1:SL2); });
+  CARR.forEach((n,k)=>{ go(n,GO+k*.08,GO+1.7+k*.08,EGGP[n]); show(EG[k],GO+1.6+k*.08,0); carry(n,GO+1.7+k*.08,IN1(n)?SL1:SL2); });
   names(IDS(CARR),P('pickup',0),E('soaks')); card('pick',P('pickup',2)-.2,E('pickup')-.2);
   lab(P('pickup',0)+.3,P('pickup',1)-.2,'0:30  "pick up egg"',[0,0],0,-10,'#bfe89a');
   [['MELEE',[0,-21]],['LEFT',[-22,-8]],['RIGHT',[22,-8]],['FAR',[0,22]]].forEach(([s,p])=>lab(P('pickup',1)+.3,P('pickup',5)-.2,s,p,0,0,'#ffffff'));
   PICK.forEach(q=>{ lab(P('pickup',2)+.2,P('pickup',3)-.2,'centre',I(q[1]),0,24,'#ffe1a6'); lab(P('pickup',2)+.2,P('pickup',3)-.2,'edge',I(q[2]),0,24,'#ffe1a6'); });
   lab(P('pickup',5)+.3,P('pickup',6)-.2,'One egg in your quadrant: the centre carrier finds a spare',[0,0],0,-10,'#ffe1a6');
-  names(IDS(PICKB),P('pickup',6),E('pickup')); lab(P('pickup',6)+.3,E('pickup')-.3,'Backups',I('Shadowfears'),0,30,'#ffcf9a');
+  names(IDS(PICKB),P('pickup',6),E('pickup')); lab(P('pickup',6)+.3,E('pickup')-.3,'Backups',I(PICKB[Math.min(2,PICKB.length-1)]),0,30,'#ffcf9a');
   draw(t=>{ const q=env(t,P('pickup',1),E('pickup')-.2,.4,.4); if(q>0){ beam(pol(225,A),pol(45,A),.35,'#ffffff',q*.7); beam(pol(135,A),pol(315,A),.35,'#ffffff',q*.7); }
     const b=env(t,P('pickup',6),E('pickup')-.2,.3,.3); if(b>0) PICKB.forEach(n=>ring(posOf(I(n),t),2,'#ffb366',b,{w:.34,dash:.6,sp:.8})); });
 
@@ -392,14 +412,14 @@ function choreo(){
   const f0=P('fester',0), f1=P('fester',1), f2=P('fester',2), FBT=PE('fester',3)+.1; rw('fester',S('fester')+.15);
   cam(S('fester')-.3,2.2,0,84,58,0,0); cam(f2-.3,2.2,0,64,58,FB1[0],FB1[1]);
   mv('wre',f0,f0+.01,WOMB); show('wre',f0+1.4,1); mv('wre',f0+2,PE('fester',0),FB1); face('wre',f0,90);
-  lab(f0+.2,f0+1.8,'Toxic Womb',WOMB,0,-40,'#c8f06a'); lab(f0+2,f1-.2,'Blightscale Wretch','wre',0,-6,'#c8f06a');
+  lab(f0+.2,f0+1.8,'Toxic Womb',WOMB,0,-40,'#c8f06a'); lab(f0+2,f1-.2,'Blightscale Wretch: pulled to the first soak','wre',0,-6,'#c8f06a');
   CARR.forEach((n,k)=>go(n,f1+.5+k*.06,f2+1.4+k*.06,add(FB1,FOFF[n])));
-  S1F.concat(['Lucali']).forEach((n,k)=>go(n,f2+.2+k*.05,f2+2.4+k*.05,add(FB1,FSOUTH[k])));
-  S2F.forEach((n,k)=>go(n,f2+.2+k*.05,f2+2.4+k*.05,add(FB1,FNORTH[k])));
+  FILLS.forEach((n,k)=>go(n,f2+.2+k*.05,f2+2.4+k*.05,add(FB1,FSOUTH[k%6])));
+  FILLN.forEach((n,k)=>go(n,f2+.2+k*.05,f2+2.4+k*.05,add(FB1,FNORTH[k%6])));
   bubble(f1+.6,FBT,'wre');
   lab(f1+.4,f2-.2,'0:37  Fester Burst: 10 yards','wre',0,-6,'#c8f06a'); lab(f2+.3,P('fester',3)-.2,'Everyone inside the bubble',FB1,0,-150,'#dff7c9');
   lab(P('fester',3)+.3,FBT,'"Spread around add": more than 3 yards apart',FB1,0,-150,'#bfe89a');
-  lab(P('fester',4)+.3,E('fester')-.3,'Every cast inside • Spread on 1 and 3',FB1,0,-150,'#ffe1a6');
+  lab(P('fester',4)+.3,E('fester')-.3,'One bubble per Wretch: it dies before the next',FB1,0,-150,'#ffe1a6');
   draw(t=>{ const w=env(t,f0+.1,f0+1.7,.2,.3); if(w>0) ring(WOMB,7,'#c8f06a',w,{w:.35,dash:1,sp:.6,fill:.1}); });
 
   /* ---------------- 6. Tentacle soaks ---------------- */
@@ -424,7 +444,7 @@ function choreo(){
 
   /* ---------------- 7. Caustic Waves ---------------- */
   const w0=S('waves'), wa=P('waves',0), wb=P('waves',1), wc=P('waves',2), wd=P('waves',3), FB2=PE('waves',2)-.2; rw('waves',w0+.15);
-  ALLN.forEach((n,k)=>go(n,w0+.2+k*.03,w0+2.4+k*.03,BASE[n])); mv('wre',w0+.2,w0+2.6,WM);
+  ALLN.forEach((n,k)=>go(n,w0+.2+k*.03,w0+2.4+k*.03,BASE[n])); show('wre',w0+1.2,0); burst(w0+1.2,FB1,'#c8f06a',5); lab(w0+.3,w0+2.6,'The Wretch dies here',FB1,0,-10,'#dff7c9');
   // each cast is a row of five crescents with gaps between them: the raid goes to the far side and stands in the gaps as the row passes
   const GAPS=[-13.2,-2.4,8.4,19.2], gapY=n=>{ const y=BASE[n][1]*.9; return GAPS.reduce((b,g)=>Math.abs(g-y)<Math.abs(b-y)?g:b)+(ALLN.indexOf(n)%3-1)*.7; };
   const back=ALLN.filter(n=>BASE[n][1]>-22), east=n=>[6+(BASE[n][0]+36)/72*22,gapY(n)], west=n=>[-6-(36-BASE[n][0])/72*22,gapY(n)];
@@ -444,51 +464,47 @@ function choreo(){
   draw(t=>{ [[wa+.6,WV1+.2,-1],[wb+.2,WV2+.2,1]].forEach(([a,b,sx])=>{ const v=env(t,a,b,.3,.3); if(v<=0) return; ring([sx*13,-41],5+.6*Math.sin(t*9),'#ff655a',v,{w:.5,glow:1}); beam([sx*33,-24],[sx*33,30],1.2,'#ff4d4d',v*(.5+.3*Math.sin(t*8))); [-13.2,8.4].forEach(y=>arrow([sx*30,y],[sx*12,y],'#ff9a90',v*.9,{w:.7,head:2.6})); });
     [[wa+1.4,WV1+4,1],[wb+.8,WV2+4,-1]].forEach(([a,b,sx])=>{ const v=env(t,a,b,.3,.3); if(v>0) GAPS.forEach(y=>beam([sx*4,y],[sx*30,y],3.2,'#8fe3a8',v*.13)); });
     const tv=env(t,TW-.5,TW+.6,.3,.3); if(tv>0) ring(TLP,4+.5*Math.sin(t*9),'#ffe1a6',tv,{w:.45,glow:1}); });
-  ALLN.filter(n=>n!=='Kenkèn'&&n!=='Shieldchuker').forEach((n,k)=>go(n,wc+.2+k*.04,wc+2.4+k*.04,add(WM,pol(20+140*k/17,3.2+(k%3)*2.5))));
-  bubble(wc+.6,FB2,'wre');
-  ALLN.filter(n=>n!=='Kenkèn'&&n!=='Shieldchuker').forEach((n,k)=>go(n,wd+.2+k*.03,wd+2.2+k*.03,BASE[n]));
-  const MW=wd+.9, SWP=wd+4.4; go('Kenkèn',MW,MW+.5,[0,-21]); go('Kenkèn',MW+.9,MW+1.9,TB); for(let i=0;i<7;i++) hit(MW+.2+i*.4,'mt','#ff8a7a',.9);
+  ALLN.filter(n=>!TANKS.includes(n)).forEach((n,k)=>go(n,wd+.2+k*.03,wd+2.2+k*.03,BASE[n]));
+  const MW=wd+.9, SWP=wd+4.4; go(TK1,MW,MW+.5,[0,-21]); go(TK1,MW+.9,MW+1.9,TB); for(let i=0;i<7;i++) hit(MW+.2+i*.4,'mt','#ff8a7a',.9);
   badge('mt',MW+.3,SWP+2.6,t=>String(Math.min(8,1+Math.floor((t-MW-.3)/.4))));
-  go('Kenkèn',SWP,SWP+1.4,TT,[[6,-28]]); go('Shieldchuker',SWP,SWP+1.4,TB,[[5,-35]]);
-  show('wre',P('waves',4)+1.6,0); burst(P('waves',4)+1.6,WM,'#c8f06a',5);
-  lab(wc+.3,FB2,'1:07  "stay in melee": Fester Burst two, no spread','wre',0,-6,'#c8f06a');
+  go(TK1,SWP,SWP+1.4,TT,[[6,-28]]); go(TK2,SWP,SWP+1.4,TB,[[5,-35]]);
+  lab(wc+.3,FB2,'Wretch already dead: no second bubble at 1:07',[0,0],0,-10,'#dff7c9');
   lab(MW,SWP-.2,"Mother's Wrath: Stone Venom stacks",'mt',0,40,'#ffb3a8'); lab(SWP,P('waves',4)-.2,'The tanks trade places',[5,-32],0,44,'#ffe1a6');
-  lab(P('waves',4)+.3,E('waves')-.3,'The Wretch dies along the way','wre',0,-6,'#dff7c9');
-  names(IDS(['Kenkèn','Shieldchuker']),wd,E('waves'));
+  lab(P('waves',4)+.3,E('waves')-.3,'A new Wretch hatches with the second eggs',WOMB,0,-10,'#dff7c9');
+  names(IDS(TANKS),wd,E('waves'));
 
   /* ---------------- 8. The second egg set ---------------- */
   const s20=P('set2',0), s21=P('set2',1), s22=P('set2',2), s23=P('set2',3), s24=P('set2',4), s25=P('set2',5), s26=P('set2',6), s27=P('set2',7), FB3T=PE('set2',1)+.2, SL3=s25+3, SL4=s25+4.3, FB4T=s26+2.8; rw('set2',S('set2')+.15);
   cam(S('set2')-.3,2,0,132,68,0,0); cam(s21-.3,2.2,0,70,58,FB3[0],FB3[1]); cam(s22+.1,2,0,132,68,0,0); cam(s24-.3,2.2,0,84,58,0,18); cam(s27-.3,2.4,0,104,48,0,-12);
   // Eggs can be visible during the wave sequence, well before the pickup call.
-  CARR.forEach((n,k)=>egg(k,EGGP[n],wd+.6+k*.08)); mv('wre',s20,s20+.01,FB3); show('wre',s20+1,1);
-  const C2=n=>S1E.includes(n)?SL3:SL4;
-  ['Disarmonia','Churdles'].forEach((n,k)=>{ go(n,s20+1.2,s20+2.4,EGGP[n]); show(EG[CARR.indexOf(n)],s20+2.3,0); carry(n,s20+2.4,C2(n)); });
+  CARR.forEach((n,k)=>egg(k,EGGP[n],wd+.6+k*.08)); mv('wre',s20,s20+.01,WOMB); show('wre',s20+1,1); mv('wre',s20+1.6,s21,FB3);
+  const C2=n=>IN1(n)?SL3:SL4;
+  PICK[0].slice(1).forEach((n,k)=>{ go(n,s20+1.2,s20+2.4,EGGP[n]); show(EG[CARR.indexOf(n)],s20+2.3,0); carry(n,s20+2.4,C2(n)); });
   CARR.forEach((n,k)=>go(n,s20+2.9+k*.05,s21+1.3+k*.05,add(FB3,FOFF[n])));
-  S1F.concat(['Lucali']).forEach((n,k)=>go(n,s20+2.9+k*.05,s21+1.4+k*.05,add(FB3,FSOUTH[k])));
-  S2F.forEach((n,k)=>go(n,s20+2.9+k*.05,s21+1.4+k*.05,add(FB3,FNORTH[k])));
+  FILLS.forEach((n,k)=>go(n,s20+2.9+k*.05,s21+1.4+k*.05,add(FB3,FSOUTH[k%6])));
+  FILLN.forEach((n,k)=>go(n,s20+2.9+k*.05,s21+1.4+k*.05,add(FB3,FNORTH[k%6])));
   bubble(s21+.3,FB3T,'wre');
-  CARR.filter(n=>n!=='Disarmonia'&&n!=='Churdles').forEach((n,k)=>{ go(n,s22+.4+k*.06,s22+2.6+k*.06,EGGP[n]); show(EG[CARR.indexOf(n)],s22+2.5+k*.06,0); carry(n,s22+2.6+k*.06,C2(n)); });
+  CARR.filter(n=>!PICK[0].includes(n)).forEach((n,k)=>{ go(n,s22+.4+k*.06,s22+2.6+k*.06,EGGP[n]); show(EG[CARR.indexOf(n)],s22+2.5+k*.06,0); carry(n,s22+2.6+k*.06,C2(n)); });
   ROOM.cues.wings.push([s23+.2,s23+2.6,-1]);
   cam(s23-.65,1.05,0,189,61,0,-12);
-  cwave(s23+2.6,s23+5.4,[-36,-36],[-36,-20],[36,-36],[36,-20],2); mv('wre',s23+.4,s24+1.6,FB4);
+  cwave(s23+2.6,s23+5.4,[-36,-36],[-36,-20],[36,-36],[36,-20],2);
   S1E.forEach((n,k)=>go(n,s23+.4+k*.06,s24+1+k*.06,add(SK3,pol(90+k*72,5.2))));
   S2E.forEach((n,k)=>go(n,s23+.6+k*.06,s24+1.4+k*.06,add(SK4,pol(90+k*120,4.6))));
   S1F.forEach((n,k)=>go(n,s23+.5+k*.06,s24+1.4+k*.06,k<4?add(SK3,pol(126+k*72,7.3)):SK3));
   S2F.forEach((n,k)=>go(n,s23+.5+k*.06,s24+1.6+k*.06,add(SK4,pol(30+k*60,7.3))));
-  go('Lucali',s23+.5,s24+1.4,[0,20]);
+  UNSOAKED.forEach((n,k)=>go(n,s23+.5,s24+1.4,[k*3,20]));
   slam(s24+.3,SL3,SK3); slam(s24+.8,SL4,SK4);
   S1E.forEach((n,k)=>burst(SL3+.1,add(SK3,pol(90+k*72,5.2)),'#bfe89a',2.6)); S2E.forEach((n,k)=>burst(SL4+.1,add(SK4,pol(90+k*120,4.6)),'#bfe89a',2.6));
-  ALLN.forEach((n,k)=>{ const p=posOf(I(n),s26); go(n,s26+.2+k*.02,s26+1.5+k*.02,dist(p,FB4)>8.6?toward(FB4,p,8.6):p); });
-  bubble(s26+.5,FB4T,'wre');
+  show('wre',s26+.8,0); burst(s26+.8,FB3,'#c8f06a',5);
   cwave(FB4T+.5,FB4T+2.9,[1,-10],[36,-10],[1,40],[36,40],3); ALLN.forEach((n,k)=>{ const p=posOf(I(n),FB4T+.3); go(n,FB4T+.3+k*.02,FB4T+1.5+k*.02,[-Math.abs(p[0])-2.5,p[1]]); });
-  show('wre',s27+.6,0); ALLN.forEach((n,k)=>go(n,s27+.2+k*.03,s27+2.6+k*.03,n==='Kenkèn'?TT:n==='Shieldchuker'?TB:BASE[n]));
+  ALLN.forEach((n,k)=>go(n,s27+.2+k*.03,s27+2.6+k*.03,n===TK1?TT:n===TK2?TB:BASE[n]));
   names(IDS(CARR),s20,SL4+.5);
-  lab(s20+.4,s21-.2,'Eggs already down • Ranged wait for Fester',[0,0],0,-10,'#bfe89a');
+  lab(s20+.4,s21-.2,'Eggs already down • Ranged wait for Fester',[0,0],0,-10,'#bfe89a'); lab(s20+1.2,s21-.2,'Pulled to the first soak, at triangle','wre',0,-6,'#c8f06a');
   lab(s21+.3,FB3T,'1:48  "Spread around add"','wre',0,-6,'#c8f06a');
   lab(s22+.3,s23-.2,'1:50  ranged carriers "pick up egg"',[0,0],0,-10,'#bfe89a');
   lab(s23+.3,s24-.2,'Through the waves, to the south',[0,-19],0,0,'#9ff0c0');
   lab(s24+.5,SL3,'Right Soak #1  2:14',SK3,-40,96,'#8fe9ff'); lab(s24+1,SL4,'Left Soak #2  2:17',SK4,40,96,'#8fe9ff');
-  lab(s26+.4,FB4T,'"stay in melee": the bubble follows straight away','wre',0,-6,'#c8f06a'); lab(FB4T+.4,s27-.2,'2:26  "dodge waves"',[14,10],0,0,'#9ff0c0');
+  lab(s26+.4,FB4T,'The Wretch dies: no second bubble',FB3,0,-10,'#dff7c9'); lab(FB4T+.4,s27-.2,'2:26  "dodge waves"',[14,10],0,0,'#9ff0c0');
   lab(s27+1.4,E('set2')-.3,'Rage of the Shackled: her heart takes double damage, 20 s','boss',0,-8,'#ffcf9a');
   draw(t=>{ const h=env(t,s27+1.2,E('set2')-.2,.4,.4); if(h>0) ring(BN,7+1.2*Math.sin(t*6),'#ffb366',h,{w:.6,glow:1,fill:.12}); });
 
@@ -511,14 +527,14 @@ function choreo(){
   lab(P('sides',4)+.2,E('sides')-.3,'2:55  "Cookie": healthstone',[0,0],0,-10,'#8fe3a8'); allHit(P('sides',4)+.8,'#8fe3a8',.9);
   draw(t=>{ const a=env(t,sd1,sd3+.6,.3,.4); if(a>0) ring(MK.square,5,MKC.square,a,{w:.45,glow:1}); const b=env(t,sd2,sd3+.6,.3,.4); if(b>0) ring(MK.moon,5,MKC.moon,b,{w:.45,glow:1});
   });
-  gates(sd3-.6,E('sides')-.3); names(IDS([GATE.L,GATE.R]),sd3-.6,sd3+1.6);
-  ['L','R'].forEach(s=>lab(sd3-.3,sd3+3,'Gateway: '+GATE[s],MIR[s](GPL),0,44,'#d9b8ff'));
+  gates(sd3-.6,E('sides')-.3); names(IDS([GATE.L,GATE.R].filter(Boolean)),sd3-.6,sd3+1.6);
+  ['L','R'].forEach(s=>lab(sd3-.3,sd3+3,'Gateway'+(GATE[s]?': '+GATE[s]:''),MIR[s](GPL),0,44,'#d9b8ff'));
 
   /* ---------------- 10. The ledges ---------------- */
   const l0=P('ledge',0), l1=P('ledge',1), l2=P('ledge',2), l3=P('ledge',3), l4=P('ledge',4), l5=P('ledge',5), l6=P('ledge',6), l7=P('ledge',7), l8=P('ledge',8), l9=P('ledge',9);
   const BK1=l4+3.4, BK2=PE('ledge',4)-.5, DEP=l8+4.4, SHL=l2+2.2; rw('ledge',S('ledge')+.15);
   cam(S('ledge')-.3,2.4,0,172,64,-76,0); cam(l7-.3,2.2,0,172,64,76,0); cam(l8-.3,2.2,0,158,64,-76,0);
-  const SIDE={L:LEFT,R:RIGHT}, WD={L:'wdL',R:'wdR'}, TANK={L:'Shieldchuker',R:'Kenkèn'}, EOFF={L:0,R:7}, SEC2=(s,k)=>MIR[s]([-69-(k%5)*3.45,27+Math.floor(k/5)*3.6]);
+  const SIDE={L:LEFT,R:RIGHT}, WD={L:'wdL',R:'wdR'}, EOFF={L:0,R:7}, SEC2=(s,k)=>MIR[s]([-69-(k%5)*3.45,27+Math.floor(k/5)*3.6]);
   const TETH={};
   ['L','R'].forEach(s=>{ const X=MIR[s], G=SIDE[s], sm_=SMALL[s], n1=sm_.filter(n=>!SMALL2[s].includes(n)), wd=WD[s], lp=s==='L'?l6:l7;
     mv(wd,sd,sd+.01,X([-66,0])); show(wd,sd+.4,1); mv(wd,l0,l0+3.2,X(WARD),[X([-73,-9]),X([-76,-16])]); face(wd,sd,s==='L'?0:180);
@@ -555,7 +571,7 @@ function choreo(){
   });
   channel(l1+.6,l1+3.2,'Malice','ledge',{col:'#c58cff',secs:0,stop:l1+2.3,stopText:'Interrupted'}); flt(l1+2.3,'wdL','Interrupted','g');
   allHit(l4+1.6,'#ffe1a6',1); allHit(BK1+.1,'#9fe870',.6); allHit(BK2+.1,'#9fe870',1.2); shake(BK2,.35,.5); flt(BK1+.1,'wdL','Blight Vein','r'); flt(BK2+.1,'wdL','Blight Vein ×5','r');
-  flt(l9+3.2,I('Lilwoyer'),'Potion','g'); allHit(l9+3.2,'#8fe3a8',.7);
+  flt(l9+3.2,I(ROSTER.find(r=>r[1]==='melee')[0]),'Potion','g'); allHit(l9+3.2,'#8fe3a8',.7);
   card('small',l6-.2,l9-.2); names(IDS(SMALL.L),l6,l8+1); names(IDS(SMALL.R),l7,l8+1);
   lab(l0+.3,l1-.2,'Doomscale Warden','wdL',0,-6,'#d9b8ff'); lab(l0+1.2,l1-.2,'Cauldron',CA,0,-36,'#9fe870');
   lab(l0+2,l1-.2,'1 • Warden corridor',[-76,-40],0,0,'#ffffff'); lab(l0+2.6,l1-.2,'2 • Close egg corridor',[-76,40],0,0,'#ffffff');
@@ -575,7 +591,7 @@ function choreo(){
   /* ---------------- 11. Big eggs and kicks ---------------- */
   const b0=P('bigeggs',0), b1=P('bigeggs',1), b2=P('bigeggs',2), b3=P('bigeggs',3), b4=P('bigeggs',4), b5=P('bigeggs',5), b6=P('bigeggs',6), b7=P('bigeggs',7), b8=P('bigeggs',8), DEPB=b4+3.4; rw('bigeggs',S('bigeggs')+.15);
   cam(S('bigeggs')-.3,2.2,0,176,65,-76,0); cam(b3-.3,2.2,0,176,65,76,0); cam(b4-.3,2.2,0,110,58,-73,0); cam(b7-.3,2.2,0,110,58,73,0); cam(b8-.3,2.4,0,274,62,0,0);
-  const DP={d1:[-73,-5],d2:[-73,5],d3:[73,-5],d4:[73,5]}, DM={d1:'skull',d2:'moon',d3:'diamond',d4:'cross'}, KP={d1:[-69,-5],d2:[-69,5],d3:[69,-5],d4:[69,5]};
+  const DP={d1:[-73,-5],d2:[-73,5],d3:[73,-5],d4:[73,5]}, DM={d1:KICK[0][0],d2:KICK[1][0],d3:KICK[2][0],d4:KICK[3][0]}, KP={d1:[-69,-5],d2:[-69,5],d3:[69,-5],d4:[69,5]};
   ['L','R'].forEach(s=>{ const X=MIR[s], t0=s==='L'?b2:b3, pe=s==='L'?PE('bigeggs',2):PE('bigeggs',3), fr=BIG[s].far, cl=BIG[s].close;
     go(fr,t0+.4,pe-.6,X(add(BFAR,[-1.6,1.4])),[X([-72,15]),X([-72,-15]),X([-72,-37])]); go(cl,pe-2.2,pe-.6,X(add(BCLOSE,[2.4,-1.4])));
     show('b'+s+'f',pe-.4,0); show('b'+s+'c',pe-.4,0); carry(fr,pe-.4,DEPB,1); carry(cl,pe-.4,DEPB,1);
@@ -606,12 +622,12 @@ function choreo(){
   const k0=P('back',0), k2=P('back',1), k3=P('back',2); rw('back',S('back')+.15);
   cam(k2-.3,2.6,0,128,60,6,0);
   mv('boss',k0,k0+.01,BE); face('boss',k0,[0,0]); show('boss',k0+1.4,1); burst(k0+1.4,[38,0],'#9fe870',12);
-  const AMP={'Kenkèn':[30,9],'Shieldchuker':[30,-9],'Churdles':[33,-3.2],'Disarmonia':[33,3.2],'Lilwoyer':[29.5,-1.6],'Lucali':[29.5,2]};
+  const AMP={[TK1]:[30,9],[TK2]:[30,-9]}; ROSTER.filter(r=>r[1]==='melee').forEach(([n],k)=>AMP[n]=[[33,-3.2],[33,3.2],[29.5,-1.6],[29.5,2],[27,-5],[27,5]][k%6]);
   ALLN.filter(n=>!AMP[n]).forEach((n,k)=>AMP[n]=add(BE,pol(180-47+94*k/13,k%2?21:27)));
   RIGHT.forEach((n,k)=>{ const o=gateTrip(n,k,'R',k0+.8,1); go(n,o,o+1.6,AMP[n]); });
   // the left tank goes through last, and the two Doomscales on that side follow
-  LEFT.filter(n=>n!=='Shieldchuker').forEach((n,k)=>{ const o=gateTrip(n,k,'L',k0+1.5,1); go(n,o,o+1.6,AMP[n]); });
-  { const o=gateTrip('Shieldchuker',9,'L',k0+1.7,1); go('Shieldchuker',o,o+1.8,AMP['Shieldchuker']); }
+  LEFT.filter(n=>n!==TANK.L).forEach((n,k)=>{ const o=gateTrip(n,k,'L',k0+1.5,1); go(n,o,o+1.6,AMP[n]); });
+  { const o=gateTrip(TANK.L,9,'L',k0+1.7,1); go(TANK.L,o,o+1.8,AMP[TANK.L]); }
   mv('d3',k0+1,k0+4.8,[34,13],[[57,0],[38,11]]); mv('d4',k0+1.2,k0+5,[37,8],[[57,0],[38,11]]);
   mv('d1',k0+2.4,k2+3.2,[34,-13],[[-57,0],[-38,11],[0,-6]]); mv('d2',k0+2.6,k2+3.4,[37,-8],[[-57,0],[-38,11],[0,-2]]);
   ['d1','d2','d3','d4'].forEach(d=>face(d,k2+3.4,[0,0]));
@@ -658,25 +674,27 @@ function choreo(){
   const bite=(q,i,t0,tIn,tDone,tFire,bitten,spot,angs)=>{ const b=BITES[i];
     bitten.forEach((n,j)=>{ hit(t0,I(n),'#ff4d4d',1.4); flt(t0+.05+j*.1,I(n),'Bitten','r'); go(n,t0+.3,Math.min(tIn-.2,t0+1.9),add(spot,[j?1.2:-1.2,0])); venoms.push([I(n),t0,tDone]); go(n,tDone+.3,tDone+1.3,STK(q,ALLN.indexOf(n))); });
     b.main.forEach((n,j)=>{ go(n,tIn+j*.05,tIn+1.3+j*.05,add(spot,pol(45+j*360/b.main.length,2.7))); hit(tDone,I(n),'#8fe3a8',1);
-      if(angs){ const out=add(PCS[q],pol(angs[j],10.5)); go(n,tDone+.3,tDone+1.3,out); purges.push([out,angs[j],tDone+.9,tFire]); go(n,tFire+.5,tFire+1.5,STK(q,ALLN.indexOf(n))); } });
+      if(angs){ const out=add(PCS[q],pol(angs[j%angs.length],10.5)); go(n,tDone+.3,tDone+1.3,out); purges.push([out,angs[j%angs.length],tDone+.9,tFire]); go(n,tFire+.5,tFire+1.5,STK(q,ALLN.indexOf(n))); } });
     b.bk.forEach((n,j)=>{ go(n,tIn+.2,tIn+1.4,toward(add(spot,[j?2:-2,0]),PCS[q],5.5)); go(n,tDone+.3,tDone+1.3,STK(q,ALLN.indexOf(n))); });
     names(IDS(b.main.concat(b.bk,bitten)),t0,angs?tFire+.6:tDone+1.5);
     lab(t0+.3,tIn,"Serpent's Bite: stack on the leech spot",spot,0,-50,'#ff9a90'); lab(tIn+.2,tDone,`Soak ${i+1}, ${b.at}: stand in both venoms`,spot,0,-50,'#8fe3a8'); lab(tIn+.6,tDone,'Backups',I(b.bk[0]),0,34,'#ffcf9a');
     draw(t=>{ const a=env(t,tIn+.2,tDone,.3,.2); if(a>0){ b.main.forEach(n=>ring(posOf(I(n),t),1.8,'#8fe3a8',a,{w:.34,glow:1})); b.bk.forEach(n=>ring(posOf(I(n),t),1.8,'#ffb366',a,{w:.3,dash:.6,sp:.8})); } }); };
+  // who is shown bitten: two players who are neither tanks nor on that soak's rows
+  const bitten=i=>{ const b=BITES[i], o=ALLN.filter(n=>!TANKS.includes(n)&&!b.main.includes(n)&&!b.bk.includes(n)); return [o[(i*5+3)%o.length],o[(i*5+9)%o.length]]; };
   const LS1=[-12,-38], LS2=[-38,-11], LS3=[40,-6], LE1=p6+.4, PG1=p6+5.4;
-  bite('N',0,p2+.9,p4+.4,LE1,PG1,['Lucali','Softtcore'],LS1,[200,238,302,340]);
+  bite('N',0,p2+.9,p4+.4,LE1,PG1,bitten(0),LS1,[200,238,302,340]);
   channel(p3+.2,LE1,'Leech the venom','p3',{col:'#8fe3a8',secs:15});
   lab(p3+.4,p4-.2,'15 s, or the bitten turn to stone: a wipe',LS1,0,-76,'#ff9a90');
-  lab(p5+.3,p6-.2,'A leecher bitten: a backup takes the spot',I('Vandar'),0,58,'#ffcf9a');
+  lab(p5+.3,p6-.2,'A leecher bitten: a backup takes the spot',I(BITES[0].bk[0]),0,58,'#ffcf9a');
   lab(p6+.9,PG1+.6,'Volatile Purge: arrows away from the raid',PCS.N,0,70,'#ffe1a6');
   moveTo('W','N',p7-1.9);
-  bite('W',1,p7+.4,p7+1.2,p7+3.4,p7+5.3,['Lilwoyer','Vandar'],LS2,[150,180,212]);
+  bite('W',1,p7+.4,p7+1.2,p7+3.4,p7+5.3,bitten(1),LS2,[150,180,212]);
   moveTo('S','W',p8-.4);
   [['sh1',[-24,6],[-6,40]],['sh2',[-8,-14],[6,40]]].forEach(([x,a,b],i)=>{ mv(x,p8,p8+.01,a); show(x,p8+1.6,1); mv(x,p8+2,p8+4.4+i*.3,b); show(x,PE('p3',8)-.3,0); burst(PE('p3',8)-.3,b,'#b48cff',5); });
   channel(p8+3.4,p8+5.6,'Vicious Echoes','p3',{col:'#b48cff',secs:0,stop:p8+4.8,stopText:'Interrupted'});
   lab(p8+1.8,p8+4.4,'Shriekers: taunt them to her','sh1',0,-4,'#d9b8ff'); lab(p8+4.5,PE('p3',8),'Interrupt Vicious Echoes; no bite here',PCS.S,0,70,'#d9b8ff');
   moveTo('E','S',p9-.4);
-  bite('E',2,p9+1.7,p9+2.6,p9+6,null,['Boomshkalaka','Anty'],LS3,null);
+  bite('E',2,p9+1.7,p9+2.6,p9+6,null,bitten(2),LS3,null);
   lab(p10+.3,DEAD,'Last damage window: dead before this platform goes','boss',0,-8,'#ffcf9a');
   show('boss',DEAD,0); burst(DEAD,BSS.E,'#9fe870',14); lab(DEAD+.1,E('p3'),"That's the kill",PCS.E,0,-60,'#8fe3a8');
   draw(t=>{ const o=env(t,p0+.3,p2-.3,.4,.4); if(o>0) [['N','W'],['W','S'],['S','E']].forEach(([a,b])=>arrow(toward(PCS[a],PCS[b],8),toward(PCS[b],PCS[a],8),'#ffb3a8',o,{w:.6,head:2.6,dash:1.6}));
@@ -719,7 +737,7 @@ const raid=Object.fromEntries(ROSTER.map(([n,role])=>[I(n),role]));
 const roster=ROSTER.map(([name,role,cls])=>{ const side=LEFT.includes(name)?'L':'R', g=Object.keys(GROUPS).find(k=>GROUPS[k].includes(name)), q=PICK.find(x=>x[1]===name||x[2]===name), jobs=[];
   if(q) jobs.push([`0:30 and 1:50: pick up egg, ${q[0].toLowerCase()} quadrant, ${q[1]===name?'centre':'edge'}`,'pickup'],['0:37 and 1:48: spread around the add, in your fixed spot','fester']);
   else if(PICKB.includes(name)) jobs.push(['Backup egg carrier, if a carrier is dead or late','pickup']);
-  if(!q) jobs.push(['Fester Burst: inside the bubble, every cast','fester']);
+  if(!q) jobs.push(['Fester Burst, 0:37 and 1:48: inside the bubble','fester']);
   if(S1E.includes(name)) jobs.push(['0:40 and 2:14: Right Soak #1, spread in with your egg','soaks']); else if(S1F.includes(name)) jobs.push(['0:40 and 2:14: Right Soak #1, get in as filler','soaks']);
   else if(S2E.includes(name)) jobs.push(['0:43 and 2:17: Left Soak #2, spread in with your egg','soaks']); else if(S2F.includes(name)) jobs.push(['0:43 and 2:17: Left Soak #2, get in as filler','soaks']);
   else jobs.push(['Tentacle soaks: not on either list in the note','soaks']);
@@ -731,5 +749,11 @@ const roster=ROSTER.map(([name,role,cls])=>{ const side=LEFT.includes(name)?'L':
   jobs.push([`5:37: ${GNAME[g]} group, preposition at ${GMARK[g]}`,'inter']);
   BITES.forEach((b,i)=>{ if(b.main.includes(name)) jobs.push([`${b.at}: Serpent's Bite soak ${i+1}, leech (${b.plat} platform)`,'p3']); else if(b.bk.includes(name)) jobs.push([`${b.at}: Serpent's Bite soak ${i+1}, backup leech`,'p3']); });
   return {id:I(name),name,role,cls:CLASSES[cls][0],col:CLASSES[cls][1],tags:[side==='L'?'Left':'Right',GNAME[g]].concat(q?['Egg']:[]),jobs}; });
-return {steps,cards,models,actors,raid,names:NAMES,cols:COLS,roster,key:'ulatek-me',keyExtra:'<li><i class="sq" style="--c:#bfe89a"></i>Egg</li>',buildRoom,choreo,frame,health,energy:()=>0};
-})();
+return {steps,cards,models,actors,raid,names:NAMES,cols:COLS,roster,key:'ulatek-me',strangers:STRANGERS,keyExtra:'<li><i class="sq" style="--c:#bfe89a"></i>Egg</li>',buildRoom,choreo,frame,health,energy:()=>0};
+};
+/* The page's "Change the note" box keeps a pasted note in this browser (localStorage, key ulatek-note). When there is one and
+   it reads cleanly, the guide is built from it; otherwise from plan.js, the note that ships with the site. */
+const NOTE={key:'ulatek-note',local:null,error:null,warnings:[]};
+const GUIDE=(()=>{ let t=null; try{ t=localStorage.getItem(NOTE.key); }catch(e){}
+  if(t&&typeof parseNote==='function'){ try{ const r=parseNote(t,PLAN.aliases); if(!r.plan) throw new Error('the note is missing: '+r.errors.join('; ')); const g=BUILD(r.plan); NOTE.local=t; NOTE.warnings=r.warnings; return g; }catch(e){ NOTE.error=e.message; } }
+  return BUILD(PLAN); })();

@@ -267,3 +267,16 @@ body.homep{display:block;min-height:100vh;overflow:auto;background:var(--bg)}
 .bcard p{margin:0 0 14px;color:var(--muted);font-size:15px;line-height:1.4}
 .bcard .meta{font-size:13px;color:var(--faint)}
 .home .fine{margin-top:34px;color:var(--faint);font-size:13px}
+
+/* "Change the note" box (Ula'tek) */
+.noteb{padding:0 18px 14px;color:var(--muted);font-size:14px;line-height:1.4}
+.noteb p{margin:0 0 8px}
+.noteb textarea{display:block;width:100%;box-sizing:border-box;resize:vertical;background:var(--well);color:var(--text);border:1px solid var(--line);padding:8px;font:12px/1.4 ui-monospace,Consolas,monospace}
+.noteb textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.noter{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.nbtn{padding:8px 14px;background:var(--acc);color:#06140e;font:600 14px/1.2 var(--body);border:1px solid var(--ink);cursor:pointer}
+.nbtn.sec{background:var(--raise);color:var(--text)}
+.notem{margin-top:8px}
+.notem b{display:block;color:var(--text);font-weight:600}
+.notem.bad b{color:#ff9a90}
+.notem ul{margin:4px 0 0;padding:0 0 0 16px}

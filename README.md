@@ -24,6 +24,22 @@ A second guide on the same engine lives in `ulatek/` (served at `/ulatek/`). It 
 with step lengths computed from the length of each spoken sentence; `narration.mp3` is generated from that script with edge-tts). It reuses
 `engine.js`, `ui.js`, `style.css` and `vendor/` from the root.
 
+## Changing the Ula'tek assignments
+
+Who does what comes from the raid note, not from `guide.js`. Replace the text in `ulatek/note.txt` with the note
+exported from wowutils, then run:
+
+    node tools/note/parse.js ulatek/note.txt ulatek/plan.js
+
+It prints what it found and anything in the note that disagrees with itself, and writes `ulatek/plan.js`, which the
+page loads before `guide.js`. Bump the `?v=` tags in `ulatek/index.html` afterwards. A raider the guide has never seen
+needs a `[name, role, class]` row in `KNOWN` at the top of `ulatek/guide.js` (until then they are drawn grey, as ranged).
+An alt's name goes in `tools/note/aliases.json`. The narration speaks a few counts and marks (leechers per soak,
+which marks are on which ledge); if those change, edit the sentences in `timings.js` and regenerate the narration.
+
+The page also has a "Change the note" box: paste a note there and the guide rebuilds from it in that browser only
+(it is kept in localStorage and never uploaded). `tools/note/noteparse.js` does the reading for both.
+
 ## Regenerating the Ula'tek narration
 
 The voice track is built from the script in `ulatek/timings.js` with the free `edge-tts` voices.

@@ -1,0 +1,256 @@
+EncounterID:3492;Difficulty:Mythic;Name:Ula'tek
+
+time:13;ph:1;tag:Temporalton;spellid:370537;
+time:21;ph:1;tag:Temporalton;spellid:363534;
+time:23;ph:1;tag:Feyarah;spellid:98008;
+time:26;ph:1;tag:Drizzsmurfin;spellid:98008;
+time:26;ph:1;tag:Tarajas;spellid:29166;text:Innvervate Fey;DisplayType:Icon;
+time:29;ph:1;tag:Feyarah;spellid:114052;
+time:40;ph:1;tag:Boomshkalaka;spellid:391528;
+time:48;ph:1;tag:Drizzsmurfin;spellid:192077;
+time:48;ph:1;tag:Darkovia;spellid:29166;text:Innvervate Drizz;
+time:54;ph:1;tag:Temporalton;spellid:374968;
+time:54;ph:1;tag:Tarajas;spellid:106898;
+time:67;ph:1;tag:Boomshkalaka;text:stay in melee;TTS:true;
+time:72;ph:1;tag:Kagenawa;spellid:374227;
+time:87;ph:1;tag:Boomshkalaka;spellid:102342;text:Ironbark Evi;TTS:true;
+time:100;ph:1;tag:Boomshkalaka;spellid:391528;
+time:103;ph:1;tag:Temporalton;spellid:370537;
+time:103;ph:1;tag:Boomshkalaka;spellid:740;
+time:106;ph:1;tag:Drizzsmurfin;spellid:114052;
+time:107;ph:1;tag:Lilpapslave;spellid:192077;
+time:111;ph:1;tag:Boomshkalaka;spellid:106898;
+time:125;ph:1;tag:Feyarah;spellid:192077;
+time:133;ph:1;tag:Lilwoyer;spellid:97462;
+time:135;ph:1;tag:Temporalton;spellid:374227;
+time:137;ph:1;tag:Boomshkalaka;text:stay in melee;TTS:true;
+time:142;ph:1;tag:Kagenawa;spellid:374968;
+time:146;ph:1;tag:Boomshkalaka;text:dodge waves dodge waves dodge waves;TTS:true;
+time:175;ph:1;tag:everyone;spellid:6262;text:Cookie;TTS:true;dur:5;TTSTimer:0;DisplayType:Text;
+time:180;ph:1;tag:Temporalton;spellid:374968;
+time:181;ph:1;tag:Boomshkalaka;spellid:106898;
+time:181;ph:1;tag:Tarajas;spellid:106898;
+time:193;ph:1;tag:Temporalton;spellid:370537;
+time:203;ph:1;tag:Kagenawa;spellid:374227;
+time:205;ph:1;tag:everyone;text:Defensives into Stack;dur:5;
+time:207;ph:1;tag:Boomshkalaka;spellid:391528;
+time:207;ph:1;tag:Feyarah;spellid:98008;
+time:208;ph:1;tag:Kenkèn;spellid:51052;
+time:208;ph:1;tag:Lucali;spellid:51052;
+time:210;ph:1;tag:Tarajas;spellid:29166;text:Innvervate Fey;
+time:211;ph:1;tag:Boomshkalaka;spellid:22812;
+time:211;ph:1;tag:Boomshkalaka;spellid:102342;text:Ironbark Shane;TTS:true;
+time:211;ph:1;tag:Drizzsmurfin;spellid:98008;
+time:213;ph:1;bossSpell:1311609;tag:Feyarah;spellid:114052;
+time:224;ph:1;tag:Drizzsmurfin;spellid:192077;
+time:229;ph:1;tag:everyone;spellid:1230866;text:Potion;TTS:true;dur:5;DisplayType:Text;
+time:236;ph:1;tag:Darkovia;spellid:29166;text:Innvervate Drizz;
+time:261;ph:1;tag:Temporalton;spellid:363534;
+time:275;ph:1;tag:Boomshkalaka;spellid:391528;
+time:275;ph:1;tag:Lilpapslave;spellid:192077;
+time:286;ph:1;tag:Temporalton;spellid:370537;
+time:290;ph:1;tag:Kagenawa;spellid:374968;
+time:320;ph:1;tag:Temporalton;spellid:374968;
+time:335;ph:1;tag:Feyarah;spellid:192077;
+time:335;ph:1;tag:Drizzsmurfin;spellid:114052;
+time:337;ph:1;tag:Boomshkalaka;spellid:391528;
+time:340;ph:1;tag:Boomshkalaka;spellid:740;
+time:344;ph:1;tag:Lilwoyer;spellid:97462;
+time:344;ph:1;tag:Drizzsmurfin;spellid:192077;
+time:356;ph:1;tag:Temporalton;spellid:374227;
+time:395;ph:1;tag:Temporalton;spellid:370537;
+time:405;ph:1;tag:Boomshkalaka;spellid:391528;
+time:412;ph:1;tag:Feyarah;spellid:98008;
+time:427;ph:1;tag:Boomshkalaka;spellid:102342;text:Ironbark Gore;TTS:true;
+time:463;ph:1;tag:Drizzsmurfin;spellid:98008;
+time:470;ph:1;tag:Boomshkalaka;spellid:391528;
+time:485;ph:1;tag:Temporalton;spellid:370537;
+time:489;ph:1;tag:Drizzsmurfin;spellid:192077;
+time:490;ph:1;tag:Lucali;spellid:51052;
+time:529;ph:1;tag:Feyarah;spellid:192077;
+time:534;ph:1;tag:Drizzsmurfin;spellid:114052;
+time:537;ph:1;tag:Boomshkalaka;spellid:391528;
+time:540;ph:1;tag:Boomshkalaka;spellid:740;
+time:550;ph:1;tag:Temporalton;spellid:374227;
+time:553;ph:1;tag:Temporalton;spellid:363534;
+time:553;ph:1;tag:Kenkèn;spellid:51052;
+time:553;ph:1;tag:Lilwoyer;spellid:97462;
+time:575;ph:1;tag:Temporalton;spellid:370537;
+time:30;ph:1;tag:Disarmonia Lilwoyer;text:pick up egg;colors:0.16 1 0.16 1;DisplayType:Text;
+time:110;ph:1;tag:Disarmonia Lilwoyer;text:pick up egg;colors:0.16 1 0.16 1;DisplayType:Text;
+time:30;ph:1;tag:Kagenawa Lilpapslave;text:pick up egg;colors:0.16 1 0.16 1;DisplayType:Text;
+time:110;ph:1;tag:Kagenawa Lilpapslave;text:pick up egg;colors:0.16 1 0.16 1;DisplayType:Text;
+time:30;ph:1;tag:Tarajas Ashe;text:pick up egg;colors:0.16 1 0.16 1;DisplayType:Text;
+time:110;ph:1;tag:Tarajas Ashe;text:pick up egg;colors:0.16 1 0.16 1;DisplayType:Text;
+time:30;ph:1;tag:Fancypantsz Anty;text:pick up egg;colors:0.16 1 0.16 1;DisplayType:Text;
+time:110;ph:1;tag:Fancypantsz Anty;text:pick up egg;colors:0.16 1 0.16 1;DisplayType:Text;
+time:30;ph:1;tag:Vandar Badowlands Shadowfears Softtcore;text:backup egg;colors:0.16 1 0.16 1;DisplayType:Text;
+time:110;ph:1;tag:Vandar Badowlands Shadowfears Softtcore;text:backup egg;colors:0.16 1 0.16 1;DisplayType:Text;
+time:43;ph:1;tag:Ashe Kagenawa Anty;text:Spread in Left Soak #2;dur:5;colors:0.16 1 0.16 1;DisplayType:Text;
+time:137;ph:1;tag:Ashe Kagenawa Anty;text:Spread in Left Soak #2;dur:5;colors:0.16 1 0.16 1;DisplayType:Text;
+time:43;ph:1;tag:Boomshkalaka Drizzledin Feyarah Temporalton Shadowfears Darkovia;text:Get in Left Soak #2;dur:5;colors:1 1 1 1;DisplayType:Text;
+time:137;ph:1;tag:Boomshkalaka Drizzledin Feyarah Temporalton Shadowfears Darkovia;text:Get in Left Soak #2;dur:5;colors:1 1 1 1;DisplayType:Text;
+time:40;ph:1;tag:Churdles Lilwoyer Tarajas Lilpapslave Fancypantsz;text:Spread in Right Soak #1;dur:5;colors:0.16 1 0.16 1;DisplayType:Text;
+time:134;ph:1;tag:Churdles Lilwoyer Tarajas Lilpapslave Fancypantsz;text:Spread in Right Soak #1;dur:5;colors:0.16 1 0.16 1;DisplayType:Text;
+time:40;ph:1;tag:Kenkèn Shieldchuker Badowlands Softtcore Disarmonia;text:Get in Right Soak #1;dur:5;colors:1 1 1 1;DisplayType:Text;
+time:134;ph:1;tag:Kenkèn Shieldchuker Badowlands Softtcore Disarmonia;text:Get in Right Soak #1;dur:5;colors:1 1 1 1;DisplayType:Text;
+time:108;ph:1;tag:Kagenawa Lilpapslave Churdles Anty Lilwoyer Tarajas Ashe Fancypantsz;text:Spread around add;dur:5;colors:0.2 0.4 1 1;DisplayType:Text;
+time:37;ph:1;tag:Ashe Lilwoyer Tarajas Fancypantsz Lilpapslave Churdles Kagenawa Anty;text:Spread around add;dur:5;colors:0.2 0.4 1 1;DisplayType:Text;
+time:174;ph:1;tag:Shieldchuker Fancypantsz Lilwoyer Darkovia Kagenawa Shadowfears Churdles Boomshkalaka Drizzledin Vandar;text:Go {square};dur:10;colors:0.2 0.4 1 1;DisplayType:Text;
+time:175;ph:1;tag:Kenkèn Softtcore Disarmonia Anty Tarajas Feyarah Temporalton Badowlands Ashe Lilpapslave;text:Go {moon};dur:10;colors:0 1 1 1;DisplayType:Text;
+time:260;ph:1;tag:Boomshkalaka;text:Pick up big egg far away;dur:20;colors:0.16 1 0.16 1;DisplayType:Text;
+time:260;ph:1;tag:Churdles;text:Pick up big egg;colors:0.16 1 0.16 1;DisplayType:Text;
+time:222;ph:1;tag:Fancypantsz Shadowfears Shieldchuker Darkovia Lilwoyer Kagenawa Vandar;text:Pick up Egg;colors:0.16 1 0.16 1;DisplayType:Text;
+time:260;ph:1;tag:Temporalton;text:Pick up big egg far away;dur:20;colors:0.16 1 0.16 1;DisplayType:Text;
+time:260;ph:1;tag:Anty;text:Pick up big egg;colors:0.16 1 0.16 1;DisplayType:Text;
+time:222;ph:1;tag:Badowlands Softtcore Kenkèn Disarmonia Lilpapslave Tarajas Ashe Feyarah;text:Pick up Egg;colors:0.16 1 0.16 1;DisplayType:Text;
+time:281;ph:1;tag:Fancypantsz;text:Grip;colors:0.7 0.4 0.15 1;DisplayType:Text;glowunit:Fancypantsz;
+time:281;ph:1;tag:Fancypantsz Shieldchuker;text:Grip;colors:0.7 0.4 0.15 1;DisplayType:Text;glowunit:Shieldchuker;
+time:337;ph:1;tag:Shieldchuker Disarmonia Lilwoyer Churdles Shadowfears Vandar;text:Preposition at {star};dur:12;colors:1 1 0.2 1;DisplayType:Text;
+time:337;ph:1;tag:Anty Kagenawa Lilpapslave Softtcore Ashe Boomshkalaka Drizzledin;text:Preposition at {diamond};dur:12;colors:0.63 0.16 1 1;DisplayType:Text;
+time:337;ph:1;tag:Kenkèn Tarajas Darkovia Fancypantsz Badowlands Temporalton Feyarah;text:Preposition at {square};dur:12;colors:0.2 0.4 1 1;DisplayType:Text;
+time:403;ph:1;tag:Kenkèn Tarajas Anty;text:Soak Circles;dur:5;colors:1 0.16 0.16 1;DisplayType:Text;
+time:403;ph:1;tag:Fancypantsz;text:Backup leech;dur:5;colors:1 0.16 0.16 1;DisplayType:Text;
+time:467;ph:1;tag:Kenkèn Shieldchuker Disarmonia;text:Soak Circles;dur:5;colors:1 0.16 0.16 1;DisplayType:Text;
+time:467;ph:1;tag:Lilpapslave;text:Backup leech;dur:5;colors:1 0.16 0.16 1;DisplayType:Text;
+time:571;ph:1;tag:Kenkèn Shieldchuker Drizzledin;text:Soak Circles;dur:5;colors:1 0.16 0.16 1;DisplayType:Text;
+time:571;ph:1;tag:Temporalton;text:Backup leech;dur:5;colors:1 0.16 0.16 1;DisplayType:Text;
+
+Pick up Egg
+Melee: Disarmonia Lilwoyer
+Left: Kagenawa Lilpapslave
+Right: Tarajas Ashe
+Far: Fancypantsz Anty
+Backup: Vandar Badowlands Shadowfears Softtcore
+
+Egg Clear
+Left Soak #2 Eggs: Ashe Kagenawa Anty
+Left Soak #2 Filler: Boomshkalaka Drizzledin Feyarah Temporalton Shadowfears Darkovia
+Right Soak #1 Eggs: Churdles Lilwoyer Tarajas Lilpapslave Fancypantsz
+Right Soak #1 Filler: Kenkèn Shieldchuker Badowlands Softtcore Disarmonia
+
+Fester Burst Egg Spread
+Fester Burst Spreads: Kagenawa Lilpapslave Churdles Anty Lilwoyer Tarajas Ashe Fancypantsz
+Fester Burst Spreads: Ashe Lilwoyer Tarajas Fancypantsz Lilpapslave Churdles Kagenawa Anty
+
+Sides
+Left: Shieldchuker Fancypantsz Lilwoyer Darkovia Kagenawa Shadowfears Churdles Boomshkalaka Drizzledin Vandar
+Right: Kenkèn Softtcore Disarmonia Anty Tarajas Feyarah Temporalton Badowlands Ashe Lilpapslave
+
+Side Egg Pickups
+Left far Big egg: Boomshkalaka
+Left Big egg: Churdles
+Left side small eggs: Fancypantsz Shadowfears Shieldchuker Darkovia Lilwoyer Kagenawa Vandar
+Right far Big egg: Temporalton
+Right Big egg: Anty
+Right side small eggs: Badowlands Softtcore Kenkèn Disarmonia Lilpapslave Tarajas Ashe Feyarah
+
+intstart
+Lilwoyer Lilwoyer Lilwoyer
+Shieldchuker Shieldchuker Shieldchuker
+Tarajas Tarajas Tarajas
+Churdles Churdles Churdles
+Lilpapslave Lilpapslave Lilpapslave
+Ashe Ashe Ashe
+Kenkèn Kenkèn Kenkèn
+Kagenawa Kagenawa Kagenawa
+Lilpapslave Lilpapslave Lilpapslave
+Disarmonia Disarmonia Disarmonia
+Anty Anty Anty
+Darkovia Darkovia Darkovia
+intend
+
+Jump side help
+4:41 Jump 1: Fancypantsz (Glow: Fancypantsz)
+4:41 Jump 3: Fancypantsz Shieldchuker (Glow: Shieldchuker)
+
+Intermission Positions
+{star} Group: Shieldchuker Disarmonia Lilwoyer Churdles Shadowfears Vandar
+{diamond} Group: Anty Kagenawa Lilpapslave Softtcore Ashe Boomshkalaka Drizzledin
+{square} Group: Kenkèn Tarajas Darkovia Fancypantsz Badowlands Temporalton Feyarah
+
+transitionstart
+Shieldchuker Disarmonia Lilwoyer Churdles Shadowfears Vandar
+Anty Kagenawa Lilpapslave Softtcore Ashe Boomshkalaka Drizzledin
+Kenkèn Tarajas Darkovia Fancypantsz Badowlands Temporalton Feyarah
+transitionend
+
+Serpent's Bite Leech
+Group Soak 1: Kenkèn Tarajas Anty
+Group Soak 1 backup: Fancypantsz
+Group Soak 2: Kenkèn Shieldchuker Disarmonia
+Group Soak 2 backup: Lilpapslave
+Group Soak 3: Kenkèn Shieldchuker Drizzledin
+Group Soak 3 backup: Temporalton
+
+tag:Disarmonia;assign:Pick up egg: Melee center;
+tag:Lilwoyer;assign:Pick up egg: Melee edge;
+tag:Kagenawa;assign:Pick up egg: Left center;
+tag:Lilpapslave;assign:Pick up egg: Left edge;
+tag:Tarajas;assign:Pick up egg: Right center;
+tag:Ashe;assign:Pick up egg: Right edge;
+tag:Fancypantsz;assign:Pick up egg: Far center;
+tag:Anty;assign:Pick up egg: Far edge;
+tag:Vandar Badowlands Shadowfears Softtcore;assign:Pick up egg: Backup;
+tag:Ashe Kagenawa Anty;assign:Tentacle Soak: Left Soak #2 Eggs;
+tag:Boomshkalaka Drizzledin Feyarah Temporalton Shadowfears Darkovia;assign:Tentacle Soak: Left Soak #2 Filler;
+tag:Churdles Lilwoyer Tarajas Lilpapslave Fancypantsz;assign:Tentacle Soak: Right Soak #1 Eggs;
+tag:Kenkèn Shieldchuker Badowlands Softtcore Disarmonia;assign:Tentacle Soak: Right Soak #1 Filler;
+tag:Shieldchuker Fancypantsz Lilwoyer Darkovia Kagenawa Shadowfears Churdles Boomshkalaka Drizzledin Vandar;assign:P2 Side: Left Go {square};
+tag:Kenkèn Softtcore Disarmonia Anty Tarajas Feyarah Temporalton Badowlands Ashe Lilpapslave;assign:P2 Side: Right Go {moon};
+tag:Boomshkalaka;assign:Pick up: Left far Big egg;
+tag:Churdles;assign:Pick up: Left Big egg;
+tag:Fancypantsz Shadowfears Shieldchuker Darkovia Lilwoyer Kagenawa Vandar;assign:Pick up: Left side small eggs;
+tag:Temporalton;assign:Pick up: Right far Big egg;
+tag:Anty;assign:Pick up: Right Big egg;
+tag:Badowlands Softtcore Kenkèn Disarmonia Lilpapslave Tarajas Ashe Feyarah;assign:Pick up: Right side small eggs;
+tag:Lilwoyer;assign:{moon} Kick and mark add #1;
+tag:Lilwoyer;assign:{moon} Kick and mark add #2;
+tag:Lilwoyer;assign:{moon} Kick and mark add #3;
+tag:Shieldchuker;assign:{moon} Kick #1;
+tag:Shieldchuker;assign:{moon} Kick #2;
+tag:Shieldchuker;assign:{moon} Kick #3;
+tag:Tarajas;assign:{moon} Kick #1;
+tag:Tarajas;assign:{moon} Kick #2;
+tag:Tarajas;assign:{moon} Kick #3;
+tag:Churdles;assign:{cross} Kick and mark add #1;
+tag:Churdles;assign:{cross} Kick and mark add #2;
+tag:Churdles;assign:{cross} Kick and mark add #3;
+tag:Lilpapslave;assign:{cross} Kick #1;
+tag:Lilpapslave;assign:{cross} Kick #2;
+tag:Lilpapslave;assign:{cross} Kick #3;
+tag:Ashe;assign:{cross} Kick #1;
+tag:Ashe;assign:{cross} Kick #2;
+tag:Ashe;assign:{cross} Kick #3;
+tag:Kenkèn;assign:{skull} Kick and mark add #1;
+tag:Kenkèn;assign:{skull} Kick and mark add #2;
+tag:Kenkèn;assign:{skull} Kick and mark add #3;
+tag:Kagenawa;assign:{skull} Kick #1;
+tag:Kagenawa;assign:{skull} Kick #2;
+tag:Kagenawa;assign:{skull} Kick #3;
+tag:Lilpapslave;assign:{skull} Kick #1;
+tag:Lilpapslave;assign:{skull} Kick #2;
+tag:Lilpapslave;assign:{skull} Kick #3;
+tag:Disarmonia;assign:{diamond} Kick and mark add #1;
+tag:Disarmonia;assign:{diamond} Kick and mark add #2;
+tag:Disarmonia;assign:{diamond} Kick and mark add #3;
+tag:Anty;assign:{diamond} Kick #1;
+tag:Anty;assign:{diamond} Kick #2;
+tag:Anty;assign:{diamond} Kick #3;
+tag:Darkovia;assign:{diamond} Kick #1;
+tag:Darkovia;assign:{diamond} Kick #2;
+tag:Darkovia;assign:{diamond} Kick #3;
+tag:Fancypantsz;assign:4:41 Jump 1:;
+tag:Fancypantsz;assign:4:41 Jump 3: help Shieldchuker;
+tag:Shieldchuker;assign:4:41 Jump 3: Fancypantsz helps you;
+tag:Shieldchuker Disarmonia Lilwoyer Churdles Shadowfears Vandar;assign:Intermission: {star} Group;
+tag:Anty Kagenawa Lilpapslave Softtcore Ashe Boomshkalaka Drizzledin;assign:Intermission: {diamond} Group;
+tag:Kenkèn Tarajas Darkovia Fancypantsz Badowlands Temporalton Feyarah;assign:Intermission: {square} Group;
+tag:Kenkèn Tarajas Anty;assign:Serpent's Bite: Group Soak 1;
+tag:Fancypantsz;assign:Serpent's Bite: Group Soak 1 backup;
+tag:Kenkèn Shieldchuker Disarmonia;assign:Serpent's Bite: Group Soak 2;
+tag:Lilpapslave;assign:Serpent's Bite: Group Soak 2 backup;
+tag:Kenkèn Shieldchuker Drizzledin;assign:Serpent's Bite: Group Soak 3;
+tag:Temporalton;assign:Serpent's Bite: Group Soak 3 backup;
+
+invitelist:Shieldchuker-Illidan,Fancypantsz-Stormrage,Lilwoyer-Tichondrius,Darkovia-Sargeras,Kagenawa-Area52,Kenkèn-Tichondrius,Softtcore-Tichondrius,Disarmonia-Proudmoore,Anty-Tichondrius,Tarajas-Zul'jin,Shadowfears-Tichondrius,Boomshkalaka-Tichondrius,Churdles-Illidan,Drizzsmurfin-Tichondrius,Lucali-Stormrage,Feyarah-Area52,Temporalton-Area52,Badowlands-Illidan,Ashe-Garona,Lilpapslave-Tichondrius;

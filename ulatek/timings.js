@@ -8,7 +8,7 @@ const SCRIPT=[
  "Stage two splits the raid onto two side ledges.",
  "The intermission is eight tentacle soaks in a fixed order, and it breaks the platform into four.",
  "Stage three is four platforms, destroyed one after another.",
- "Every assignment here is from our own note: find your name under the steps to mark your token."]],
+ "Every assignment here is from our own note: find your name under the steps to highlight your position."]],
 ['room',[
  "The main platform is an octagon over venom, with eight world markers on the rim.",
  "North: star and circle. East: skull and moon. South: diamond and triangle. West: square and cross.",
@@ -32,10 +32,10 @@ const SCRIPT=[
  ["Four backups step in if a carrier is dead or late.",1.5]]],
 ['fester',[
  "A Blightscale Wretch hatches from the Toxic Womb, directly in the middle of the platform.",
- "At 0:37 it casts Fester Burst: a bubble, ten yards around it.",
+ "We pull it to the first tentacle soak, and at 0:37 it casts Fester Burst: a bubble, ten yards around it.",
  "Everyone stands inside the bubble. Outside it is a heavy hit and a twelve second poison.",
  ["The eight carriers spread around the add in fixed spots, more than three yards apart.",1.5],
- "Only the first and third casts need the spread: on the second, nobody is holding an egg."]],
+ "We kill it before it can cast again, so each Wretch only gets one bubble."]],
 ['soaks',[
  "Spectral Coils: two tails slam two marked circles, three seconds apart.",
  "The slam hits the whole raid, and hits less for every player standing in the circle.",
@@ -49,17 +49,17 @@ const SCRIPT=[
 ['waves',[
  "Between the egg sets come Caustic Waves: she pulls one wing back, and a wave crosses the platform from that side.",
  ["Run to the other side, then back: the next wave comes from the opposite wing, and on Mythic her tail adds three smaller ones. Every hit stacks a poison, and a wave through an egg carrier is a Viper.",1],
- "At 1:07, stack back in melee for the second Fester Burst. No eggs, so no spread.",
+ "The Wretch is already dead, so there is no second Fester Burst at 1:07.",
  "Mother's Wrath knocks her tank back and stacks Stone Venom: the tanks trade places when the stacks are high.",
- "The Wretch dies to damage over time along the way. A new one comes with the second eggs."]],
+ "A new Wretch comes with the second eggs."]],
 ['set2',[
  "The second set of eight eggs lands at about 1:45, with a new Wretch in the middle.",
- "At 1:48, Fester Burst three: spread around the add again, in the same spots.",
+ "We pull it to the first soak, at triangle. At 1:48 it casts Fester Burst: spread around the add again, in the same spots.",
  "Melee carriers already hold their eggs. Ranged carriers pick up at 1:50, straight after the burst.",
  "Carry them through the waves to the south side.",
  "The second soaks are always there: number one at triangle at 2:14, number two at diamond at 2:17.",
  ["The same lists as before: egg carriers spread in, fillers get in.",1.5],
- "Stay with the Wretch for the bubble that follows straight away, then dodge waves at 2:26.",
+ "The Wretch dies before it can cast again, then dodge waves at 2:26.",
  "Then Rage of the Shackled: her heart takes double damage for 20 seconds. The target is 66% or lower."]],
 ['sides',[
  "At 2:54 she dives, and the raid splits in two.",
@@ -85,8 +85,8 @@ const SCRIPT=[
  ["The right ledge does the same.",2.5],
  ["In the cauldron each one becomes a Weakened Doomscale. Outside it, a Ravenous Doomscale stuns the raid for 20 seconds.",1],
  "Mark the four adds and interrupt Anguished Cry: it stuns for six seconds.",
- ["Each add has one kicker who also marks it, and two more behind: skull and moon on the left.",2],
- ["Diamond and cross on the right.",3],
+ ["Each add has one kicker who also marks it, and two more behind: moon and cross on the left.",2],
+ ["Skull and diamond on the right.",3],
  "The casts come 15 seconds apart, and each add has three of them to cover."]],
 ['back',[
  ["After the first kick, at 4:41, everyone takes the gateway back to the main platform.",2],
@@ -107,12 +107,12 @@ const SCRIPT=[
  "The whole raid stacks in the middle of the platform she is on, and moves on before Circling Prey destroys it.",
  "Serpent's Bite hits two players, who stack on the leech spot.",
  "The assigned group stands in both venoms and leeches it off within 15 seconds. Otherwise the bitten turn to stone, and that is a wipe.",
- ["Soak one, 6:43, on the north platform: four leechers and two backups.",1.5],
+ ["Soak one, 6:43, on the north platform: three leechers and one backup.",1.5],
  "A backup steps in when one of the leechers is the one bitten.",
  ["Every leecher gets Volatile Purge: five seconds later a wave fires along their arrow. Never point it through the raid.",1.5],
- ["Soak two, 7:47, on the west platform: three leechers and two backups.",3],
+ ["Soak two, 7:47, on the west platform: three leechers and one backup.",3],
  ["The south platform has no bite: kill the Shriekers and interrupt Vicious Echoes.",1],
- ["Soak three, 9:31, on the east platform: four leechers and two backups.",3.5],
+ ["Soak three, 9:31, on the east platform: three leechers and one backup.",3.5],
  "Then the last damage window: she has to die before the final platform goes."]],
 ['recap',[
  "Eight carriers, one egg each, never within three yards of another carrier.",
@@ -124,7 +124,7 @@ const SCRIPT=[
  "Intermission: yellow at star, purple at diamond, blue at square.",
  "Stage three: stack, leech the bite, and point your arrow away from the raid."]]
 ];
-const AUD=[[5.1,6.01,2.72,4.71,3.24,4.19],[4.08,7.8,4.13,3.51,3.27],[4.16,4.11,3.59,3.73,5.1,5.01],[3.8,5.09,2.67,2.1,1.97,3.95,2.39],[3.99,4.43,4.64,3.94,4.93],[4.43,3.98,4.39,2.27,4.55,1.19,2.41,4.16,4.98],[5.84,10.24,5.07,5.04,4.38],[4.28,4.74,5.56,1.9,6.08,3.86,4.56,6.58],[3.1,1.52,1.44,4.93,3.31],[4.8,4.18,4.21,5.69,6.75,3.34,1.58,0.81,5.07,6.48],[6.17,6.64,6.27,1.34,6.21,3.88,4.79,1.47,3.68],[4.9,4.5,6.52],[4.43,4.86,1.18,1.33,1.14,4.6,11.06,4.43,3.14],[5.96,5.24,3.11,7.41,4.67,2.54,6.08,4.88,4.17,4.81,4.0],[3.95,3.6,3.34,1.9,6.46,2.85,4.0,4.56]];
+const AUD=[[5.1,6.01,2.72,4.71,3.24,4.55],[4.08,7.8,4.13,3.51,3.27],[4.16,4.11,3.59,3.73,5.1,5.01],[3.8,5.09,2.67,2.1,1.97,3.95,2.39],[3.99,6.52,4.64,3.94,3.47],[4.43,3.98,4.39,2.27,4.55,1.19,2.41,4.16,4.98],[5.84,10.24,4.03,5.04,1.8],[4.28,7.28,5.56,1.9,6.08,3.86,4.04,6.58],[3.1,1.52,1.44,4.93,3.31],[4.8,4.18,4.21,5.69,6.75,3.34,1.58,0.81,5.07,6.48],[6.17,6.64,6.27,1.34,6.21,3.88,4.85,1.55,3.68],[4.9,4.5,6.52],[4.43,4.86,1.18,1.33,1.14,4.6,11.06,4.43,3.14],[5.96,5.24,3.11,7.41,4.61,2.54,6.08,4.8,4.17,4.85,4.0],[3.95,3.6,3.34,1.9,6.46,2.85,4.0,4.56]];
 const TIM=[]; let _t=0;
 SCRIPT.forEach(([id,ss],si)=>{ const st={id,t0:+_t.toFixed(2),se:[]}; _t+=.7;
   ss.forEach((x,xi)=>{ const s=Array.isArray(x)?x[0]:x, hold=Array.isArray(x)?x[1]:0, est=Math.max(2.4,s.split(' ').length/3.1+.6), d=(typeof AUD==='undefined'?est:Math.max(AUD[si][xi],.9*est))+hold;

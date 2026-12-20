@@ -22,7 +22,7 @@ $('ros').innerHTML=G.roster.map(p=>`<button class="rb" type="button" data-id="${
 [...$('ros').children].forEach((b,i)=>b.children[1].textContent=G.roster[i].name);
 const setMe=id=>{ EN.me=EN.me===id?null:id; [...$('ros').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===EN.me));
   for(const k in TOK) TOK[k].el.classList.toggle('me',k===EN.me); const p=G.roster.find(q=>q.id===EN.me);
-  const rm=$('rosme'); rm.textContent=p?'':'Pick your name to mark your token and see your jobs.';
+  const rm=$('rosme'); rm.textContent=p?'':'Pick your name to highlight your position and see your jobs.';
   if(p){ const h=document.createElement('b'); h.textContent=p.name+', '+p.cls+': your jobs'; rm.appendChild(h); const ul=document.createElement('ul'); rm.appendChild(ul);
     (p.jobs||[]).forEach(([text,step])=>{ const li=document.createElement('li'), i=G.steps.findIndex(s=>s.id===step); if(i>=0){ const b=document.createElement('button'); b.type='button'; b.className='jb'; b.dataset.i=i; b.textContent=text; li.appendChild(b); } else li.textContent=text; ul.appendChild(li); }); }
   try{ p?localStorage.setItem(ME_KEY,p.name):localStorage.removeItem(ME_KEY); }catch(e){} };

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mythic Nek'zali the Soulcoiler: narrated 3D boss guide</title>
-<meta name="claude:search" content="A narrated, animated 3D step-by-step walkthrough of Mythic Nek'zali the Soulcoiler, first boss of The Venomous Abyss raid in World of Warcraft: Midnight Season 2. Press play and the fight plays out in a model of the room with moving role tokens, ground diagrams, cast bars, captions and an energy meter; click any of the eleven steps to jump to it. A dark raid-interface look with a step list, a scrub bar and the full script. Also called a boss strategy guide, raid guide or fight walkthrough.">
+<meta name="claude:search" content="A narrated, animated 3D step-by-step walkthrough of Mythic Nek'zali the Soulcoiler, first boss of The Venomous Abyss raid in World of Warcraft: Midnight Season 2. Press play and the fight plays out in a model of the room with every raider's position moving through it, ground diagrams, cast bars, captions and an energy meter; click any of the eleven steps to jump to it. A dark raid-interface look with a step list, a scrub bar and the full script. Also called a boss strategy guide, raid guide or fight walkthrough.">
 <link rel="stylesheet" href="../style.css?v=12192216">
 <style>
 .art{display:flex;flex:none;margin-left:auto;border:1px solid #655537;background:var(--well);border-radius:5px;padding:2px}
@@ -27,7 +27,7 @@
     <button type="button" id="detailed" aria-pressed="false" disabled>Detailed</button>
     <button type="button" id="classic" aria-pressed="true">Low poly</button>
   </div>
-  <ul class="key" id="key" aria-label="Token key">
+  <ul class="key" id="key" aria-label="Player key">
     <li><i style="--c:var(--tank)"></i>Tank</li><li><i style="--c:var(--heal)"></i>Healer</li>
     <li><i style="--c:var(--melee)"></i>Melee</li><li><i style="--c:var(--ranged)"></i>Ranged</li>
     <li><i class="sq" style="--c:#e9e2cf"></i>Skeleton</li>
@@ -90,11 +90,11 @@
 <aside class="side" aria-label="Steps">
   <div class="hd"><b>Steps</b><span>Click a step to jump to it. Arrow keys move between steps; space pauses. Drag the room to look around.</span></div>
   <ol class="chaps" id="chaps"></ol>
-  <details class="tx" id="rosd" open><summary>Our raid: find yourself</summary><div class="rosme" id="rosme">Pick your name to mark your token and see your jobs.</div><div class="ros" id="ros"></div></details>
+  <details class="tx" id="rosd" open><summary>Our raid: find yourself</summary><div class="rosme" id="rosme">Pick your name to highlight your position and see your jobs.</div><div class="ros" id="ros"></div></details>
   <details class="tx" id="tx"><summary>Read the script</summary><div class="txb" id="txb" tabindex="0" role="region" aria-label="Script"></div></details>
   <details class="tx" id="srcd"><summary>Sources and accuracy</summary><div class="txb src">
     <p>Checked against the Mythic and Heroic guides from <a href="https://www.method.gg/guides/the-venomous-abyss/nekzali-the-soulcoiler" target="_blank" rel="noopener">Method</a> and <a href="https://www.mythictrap.com/en/venomous-abyss/nekzali-the-soulcoiler/mythic" target="_blank" rel="noopener">Mythic Trap</a>, December 2026. Where they differ, this follows Method's strategy.</p>
-    <p>The names, the two well groups and the Hungering Pyre soak split come from our raidplan. Token colours are each player's class, read from the raidplan; the glyph is their role. Tanks and healers are as the raid lead gave them; whether a damage dealer is melee or ranged is inferred from class and spec. The narration was recorded before the roster was added: where the voice says "three damage dealers and one healer" or "tanks and melee" soak, follow the names on screen.</p>
+    <p>The names, the two well groups and the Hungering Pyre soak split come from our raidplan. Each player's colour is their class, read from the raidplan; the glyph is their role. Tanks and healers are as the raid lead gave them; whether a damage dealer is melee or ranged is inferred from class and spec. The narration was recorded before the roster was added: where the voice says "three damage dealers and one healer" or "tanks and melee" soak, follow the names on screen.</p>
     <p>The room, positions and distances are a diagram, not a survey of the real room. The health and energy bars illustrate each step; they are not a fight timer. Guides disagree on exact cast timers, so none are quoted here: use your boss mod's bars.</p>
     <p>The swap point comes from two sources: Method gives 30 to 40% healing reduction, and Mythic Trap gives 5% a stack in phase one, which makes 6 to 8 stacks. Mythic Trap lists 15% a stack in phase two; that figure has one source.</p>
     <p>A fan-made guide. World of Warcraft is a trademark of Blizzard Entertainment, Inc.; this page is not affiliated with or endorsed by Blizzard. The narration is a synthetic voice.</p>
@@ -108,6 +108,6 @@
 <script src="oracle.js"></script>
 <script src="temple.js?v=oracle1"></script>
 <script src="guide.js?v=oracle1"></script>
-<script src="../ui.js?v=12192216"></script>
+<script src="../ui.js?v=pos7"></script>
 </body>
 </html>
