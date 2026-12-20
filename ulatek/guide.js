@@ -88,8 +88,9 @@ const FB1=[21,0], FB3=[-21,0], WM=[5,-27], FB4=[0,25], WOMB=[9,-7];
 const SK1=IN('moon'), SK2=IN('skull'), SK3=IN('triangle'), SK4=IN('diamond');
 const DZ=[17,25];                                          // where the egg rules are demonstrated
 // the west ledge; the east one is its mirror
-const CA=[-64,11], WARD=[-77,-10], BFAR=[-86,-25], BCLOSE=[-86,23];
-const N1=[[-72,-6],[-76,-2],[-81,-6],[-73,-14],[-78,-17],[-83,-13]], S2=[[-74,25],[-79,29]];
+// Diagram distances. Enter from the pool, then turn through the first gate.
+const CA=[-79,0], WARD=[-76,-32], BFAR=[-68,-46], BCLOSE=[-69,34];
+const N1=Array.from({length:6},(_,i)=>[-68.25-3.1*i,-25-4*(i%2)]), S2=[[-71,22],[-80,24]];
 const MIR={L:p=>p, R:p=>[-p[0],p[1]]};
 const PCS={N:[0,-31],W:[-31,0],S:[0,31],E:[31,0]}, BSS={N:[0,-51],W:[-51,0],S:[0,51],E:[51,0]}, PDIR={N:[0,-1],W:[-1,0],S:[0,1],E:[1,0]}, PANG={N:270,W:180,S:90,E:0};
 const SHIFT=7;
@@ -143,6 +144,69 @@ const models={
 };
 
 const ROOM={pieces:{}};
+function buildLedges(scene){
+  const ledges=new THREE.Group();
+  scene.add(ledges);
+  const paints={floor:M(0x414e50),wall:M(0x39433b),trim:M(0x707449),inlay:M(0x336065),
+    stairs:M(0x596353),iron:M(0x263232),venom:new THREE.MeshBasicMaterial({color:0xb4ed47})};
+  for(const side of [-1,1]){
+    function part(kind,geo,x,y,z){
+      const o=mesh(geo,paints[kind],side*x,y,z);
+      o.userData.finish=kind;
+      ledges.add(o);
+      return o;
+    }
+    const box=(kind,x,z,w,d,h,base=0)=>part(kind,new THREE.BoxGeometry(w,h,d),x,base+h/2,z);
+    const slab=(x,z,w,d)=>box('floor',x,z,w,d,7,-7);
+    const border=(x,z,w,d,h)=>{
+      box('wall',x,z,w,d,h);
+      box('trim',x,z,w+.28,d+.28,.27,h);
+    };
+    // A broad stair landing with a cauldron on its axis, opposite a lit recess.
+    slab(76,0,34,30);
+    box('inlay',75,0,32,2.6,.025);
+    for(let i=0;i<7;i++) box('stairs',58.25-i*1.5,0,1.5,14,6.96-i*.38,-7);
+    border(93,0,2,30,5.6);
+    box('iron',91.7,0,.7,10,6.1);
+    for(let i=-3;i<=3;i++){
+      const flame=part('venom',new THREE.OctahedronGeometry(1),91,2.2,i*1.18);
+      flame.scale.set(.65,.95,1.6+.8*Math.cos(i*3));
+      flame.rotation.x=i*.13;
+    }
+    for(const end of [-1,1]){
+      border(59.6,end*11.3,1.2,7.4,1.6);
+      border(54,end*7.7,10,1.4,1.1);
+      border(91,end*6.4,3,2.7,7.2);
+      // Recessed runs have a low pool-side parapet and a wider end bay.
+      slab(76,end*26,22,22);
+      slab(73,end*45,24,16);
+      border(88,end*26,2,22,5);
+      border(86,end*45,2,16,4);
+      border(64.5,end*26,1,22,1.2);
+      border(60.5,end*45,1,16,1.2);
+      border(62.5,end*37,4,1,1.2);
+      border(73,end*53,26,1.4,2.2);
+      for(const z of [19,32,40,50]) box('inlay',75,end*z,19,.6,.025);
+      // Cut away the middle of each lintel so overhead shots retain sight of carriers.
+      for(const x of [65.5,86.5]){
+        const inward=x<76?1:-1;
+        border(x,end*15,4.4,4,7.5);
+        box('venom',x+inward*2.24,end*15,.2,1.1,4.7,.7);
+        box('trim',x+inward*2.5,end*15,4.5,2,1.2,6.8).rotation.z=side*inward*.62;
+      }
+      for(const x of [62,83]) border(x,end*42,2,3,4);
+    }
+    const x=-CA[0];
+    part('iron',new THREE.CylinderGeometry(3,2.25,2.6,12),x,1.3,0);
+    const liquid=part('venom',new THREE.CircleGeometry(2.65,32),x,2.76,0);
+    liquid.geometry.rotateX(-Math.PI/2);
+    for(let i=0;i<6;i++){
+      const a=i*Math.PI/3;
+      box('trim',x+2.86*Math.cos(a),2.86*Math.sin(a),.66,.66,2.75);
+    }
+  }
+  return ledges;
+}
 function buildRoom(scene){
   scene.fog.near=330; scene.fog.far=700;
   const R=40, cv=document.createElement('canvas'); cv.width=cv.height=2048; const c=cv.getContext('2d'), W=cv.width, k=W/(2*R), X=x=>(x+R)*k;
@@ -182,14 +246,7 @@ function buildRoom(scene){
   const vg=new THREE.CircleGeometry(520,64); vg.rotateX(-Math.PI/2); ROOM.venom=new THREE.Mesh(vg,new THREE.MeshBasicMaterial({map:vt})); ROOM.venom.position.y=-2.6; scene.add(ROOM.venom); ROOM.vt=vt;
   const wall=new THREE.Mesh(new THREE.CylinderGeometry(170,170,90,48,1,true),new THREE.MeshBasicMaterial({color:0x10160f,side:THREE.BackSide})); wall.position.y=30; scene.add(wall);
   const gl=new THREE.PointLight(0x8dff7a,.55,260); gl.position.set(0,14,0); scene.add(gl);
-  // the two ledges: a slab, a back wall, stairs down to the venom, and the cauldron at the top of the stairs
-  const stone=M(0x4a5350), stone2=M(0x343a37), iron=M(0x1c2022);
-  const ledges=new THREE.Group(); scene.add(ledges);
-  [-1,1].forEach(s=>{ ledges.add(mesh(new THREE.BoxGeometry(32,7,66),stone,s*75,-3.5,2)); ledges.add(mesh(new THREE.BoxGeometry(2.6,7,66),stone2,s*92.3,3.5,2));
-    ledges.add(mesh(new THREE.BoxGeometry(29,.12,12),M(0x3b4964),s*75.5,.04,11));
-    [0,1,2].forEach(i=>ledges.add(mesh(new THREE.BoxGeometry(3,7,11),stone2,s*(57.5-i*3),-4.3-i*.8,11)));
-    ledges.add(mesh(new THREE.CylinderGeometry(2.9,2.2,2.6,10),iron,s*-CA[0],1.3,CA[1])); const d=new THREE.CircleGeometry(2.5,16); d.rotateX(-Math.PI/2); ledges.add(mesh(d,new THREE.MeshBasicMaterial({color:0x9fe870}),s*-CA[0],2.63,CA[1]));
-    [-24,28].forEach(z=>ledges.add(mesh(new THREE.CylinderGeometry(1.4,1.7,12,7),stone2,s*89,6,z))); });
+  const ledges=buildLedges(scene);
   if(window.Abyss) Abyss.install({models,top,body,ledges,wall,room:ROOM,markers,extent:A/R,
     radius:A,angles:PANG,marks:MK,colors:MKC});
 }
@@ -279,7 +336,7 @@ function choreo(){
   lab(P('intro',3)+.3,P('intro',4)-.2,'Eight soaks, one at each marker',[0,0],0,-10,'#d9b8ff');
   ['N','W','S','E'].forEach((q,i)=>lab(P('intro',4)+.4+i*.5,P('intro',5)-.2,String(i+1),toward(PCS[q],[0,0],9),0,0,'#ffb3a8'));
   draw(t=>{ const a=env(t,P('intro',1),P('intro',2)-.2,.4,.4); if(a>0) ring([0,0],RC,'#9fe870',a*.8,{w:.6,glow:.6});
-    const l=env(t,P('intro',2),P('intro',3)-.2,.4,.4); if(l>0){ patch([-75,2],20,'#9fd0ff',l*.6,.12); patch([75,2],20,'#9fd0ff',l*.6,.12); arrow([-30,11],[-56,11],'#9fd0ff',l,{w:.8,head:3}); arrow([30,11],[56,11],'#9fd0ff',l,{w:.8,head:3}); }
+    const l=env(t,P('intro',2),P('intro',3)-.2,.4,.4); if(l>0){ patch([-75,2],20,'#9fd0ff',l*.6,.12); patch([75,2],20,'#9fd0ff',l*.6,.12); arrow([-30,11],[-56,0],'#9fd0ff',l,{w:.8,head:3}); arrow([30,11],[56,0],'#9fd0ff',l,{w:.8,head:3}); }
     const m=env(t,P('intro',3),P('intro',4)-.2,.4,.4); if(m>0) Object.keys(MK).forEach((n,i)=>ring(IN(n),7,MKC[n],m*(.6+.3*Math.sin(t*4+i)),{w:.4,dash:1.2,sp:.5}));
     const q=env(t,P('intro',4),P('intro',5)-.2,.4,.4); if(q>0){ beam(pol(225,A),pol(45,A),.6,'#ff6b5e',q*.8); beam(pol(135,A),pol(315,A),.6,'#ff6b5e',q*.8); } });
 
@@ -434,50 +491,67 @@ function choreo(){
 
   /* ---------------- 9. Sides ---------------- */
   const sd=S('sides'), sd1=P('sides',1), sd2=P('sides',2), sd3=P('sides',3); rw('sides',sd+.15);
-  cam(sd-.3,2.4,0,132,66,0,0); cam(sd3-.3,2.6,0,246,58,0,4);
+  cam(sd-.3,2.4,0,132,66,0,0); cam(sd3-.3,2.6,0,274,62,0,0);
   show('boss',P('sides',0)+1,0); show('tail',P('sides',0)+1,0); burst(P('sides',0)+1,[0,-38],'#9fe870',12);
   card('sides',sd1-.2,E('sides')-.2);
-  const ARR=(s,k)=>MIR[s]([-67-(k%5)*3.4,1+Math.floor(k/5)*3.8]);
-  LEFT.forEach((n,k)=>{ go(n,sd1+.4+k*.05,sd1+2.6+k*.05,cluster([-21,10],k)); go(n,sd3+.5+k*.09,sd3+4.2+k*.09,ARR('L',k),[[-38,11],[-57,11]]); });
-  RIGHT.forEach((n,k)=>{ go(n,sd2+.4+k*.05,sd2+2.6+k*.05,cluster([21,10],k)); go(n,sd3+.5+k*.09,sd3+4.2+k*.09,ARR('R',k),[[38,11],[57,11]]); });
+  const ARR=(s,k)=>MIR[s]([-69-(k%5)*3.45,-8-Math.floor(k/5)*3.3]);
+  LEFT.forEach((n,k)=>{ go(n,sd1+.4+k*.05,sd1+2.6+k*.05,cluster([-21,10],k)); go(n,sd3+.5+k*.09,sd3+4.2+k*.09,ARR('L',k),[[-38,11],[-57,0]]); });
+  RIGHT.forEach((n,k)=>{ go(n,sd2+.4+k*.05,sd2+2.6+k*.05,cluster([21,10],k)); go(n,sd3+.5+k*.09,sd3+4.2+k*.09,ARR('R',k),[[38,11],[57,0]]); });
   names(IDS(LEFT),sd1,sd2); names(IDS(RIGHT),sd2,sd3);
   lab(P('sides',0)+.3,sd1-.2,'2:54  she dives','boss',0,-8,'#dff7c9');
   lab(sd1+.3,sd3-.2,'Left: "Go square"',MK.square,-30,60,MKC.square); lab(sd2+.3,sd3-.2,'Right: "Go moon"',MK.moon,30,60,MKC.moon);
   lab(sd3+.6,E('sides')-.3,'Left ledge',[-75,2],0,-60,'#9fd0ff'); lab(sd3+.6,E('sides')-.3,'Right ledge',[75,2],0,-60,'#9fd0ff');
   lab(P('sides',4)+.2,E('sides')-.3,'2:55  "Cookie": healthstone',[0,0],0,-10,'#8fe3a8'); allHit(P('sides',4)+.8,'#8fe3a8',.9);
   draw(t=>{ const a=env(t,sd1,sd3+.6,.3,.4); if(a>0) ring(MK.square,5,MKC.square,a,{w:.45,glow:1}); const b=env(t,sd2,sd3+.6,.3,.4); if(b>0) ring(MK.moon,5,MKC.moon,b,{w:.45,glow:1});
-    const c=env(t,sd3,E('sides')-.3,.3,.4); if(c>0){ arrow([-37,11],[-56,11],'#9fd0ff',c,{w:.8,head:3,dash:2}); arrow([37,11],[56,11],'#9fd0ff',c,{w:.8,head:3,dash:2}); } });
+    const c=env(t,sd3,E('sides')-.3,.3,.4); if(c>0){ arrow([-37,11],[-56,0],'#9fd0ff',c,{w:.8,head:3,dash:2}); arrow([37,11],[56,0],'#9fd0ff',c,{w:.8,head:3,dash:2}); } });
 
   /* ---------------- 10. The ledges ---------------- */
   const l0=P('ledge',0), l1=P('ledge',1), l2=P('ledge',2), l3=P('ledge',3), l4=P('ledge',4), l5=P('ledge',5), l6=P('ledge',6), l7=P('ledge',7), l8=P('ledge',8), l9=P('ledge',9);
   const BK1=l4+3.4, BK2=PE('ledge',4)-.5, DEP=l8+4.4, SHL=l2+2.2; rw('ledge',S('ledge')+.15);
-  cam(S('ledge')-.3,2.4,0,104,56,-75,2); cam(l7-.3,2.2,0,104,56,75,2); cam(l8-.3,2.2,0,104,56,-75,4);
-  const SIDE={L:LEFT,R:RIGHT}, WD={L:'wdL',R:'wdR'}, TANK={L:'Shieldchuker',R:'Kenkèn'}, EOFF={L:0,R:7}, SEC2=(s,k)=>MIR[s]([-70-(k%5)*3.3,15.5+Math.floor(k/5)*3.7]);
+  cam(S('ledge')-.3,2.4,0,172,64,-76,0); cam(l7-.3,2.2,0,172,64,76,0); cam(l8-.3,2.2,0,158,64,-76,0);
+  const SIDE={L:LEFT,R:RIGHT}, WD={L:'wdL',R:'wdR'}, TANK={L:'Shieldchuker',R:'Kenkèn'}, EOFF={L:0,R:7}, SEC2=(s,k)=>MIR[s]([-69-(k%5)*3.45,27+Math.floor(k/5)*3.6]);
   const TETH={};
   ['L','R'].forEach(s=>{ const X=MIR[s], G=SIDE[s], sm_=SMALL[s], n1=sm_.filter(n=>!SMALL2[s].includes(n)), wd=WD[s], lp=s==='L'?l6:l7;
-    mv(wd,sd,sd+.01,X(WARD)); show(wd,sd+.4,1); face(wd,sd,s==='L'?0:180);
+    mv(wd,sd,sd+.01,X([-66,0])); show(wd,sd+.4,1); mv(wd,l0,l0+3.2,X(WARD),[X([-73,-9]),X([-76,-16])]); face(wd,sd,s==='L'?0:180);
     n1.forEach((n,k)=>egg(EOFF[s]+k,X(N1[k]),sd+.4)); SMALL2[s].forEach((n,k)=>egg(EOFF[s]+n1.length+k,X(S2[k]),sd+.4));
     [['b'+s+'f',BFAR],['b'+s+'c',BCLOSE]].forEach(([b,p])=>{ mv(b,sd,sd+.01,X(p)); show(b,sd+.4,1); });
-    go(TANK[s],l0+.4,l0+1.8,X(add(WARD,[3.4,1.5])));
+    G.forEach((n,k)=>{
+      const lane=-69-k%5*3.45;
+      go(n,l0+.35+k*.05,l0+3.8+k*.05,X([lane,-19-Math.floor(k/5)*3]),[X([lane,-15])]);
+    });
+    go(TANK[s],l0+3.9,l0+5.1,X(add(WARD,[3.4,1.5])));
     for(let k=0;k<3;k++) burst(SHL,X(N1[k]),'#e9f2e2',3.2);
     G.forEach((n,k)=>go(n,SHL+.3+k*.04,SHL+1.6+k*.04,X(add(WARD,pol(18+k*36,3.3)))));
     TETH[s]=G.filter(n=>n!==TANK[s]).slice(0,6);
     show(wd,l5+.6,0); burst(l5+.6,X(WARD),'#c58cff',6);
     // small eggs: everyone on the list walks to an egg, then to the cauldron, three yards apart
     n1.forEach((n,k)=>{ go(n,lp+.3+k*.06,lp+1.9+k*.06,X(N1[k])); show(EG[EOFF[s]+k],lp+1.8+k*.06,0); carry(n,lp+1.9+k*.06,DEP); });
-    SMALL2[s].forEach((n,k)=>{ go(n,lp+.3+k*.06,lp+2.6+k*.06,X(S2[k])); show(EG[EOFF[s]+n1.length+k],lp+2.5+k*.06,0); carry(n,lp+2.6+k*.06,DEP); });
-    const arc=1.22*sm_.length; sm_.forEach((n,k)=>{ const j=n1.includes(n)?n1.indexOf(n):sm_.length-1-SMALL2[s].indexOf(n); go(n,l8+.5+k*.05,l8+3.6+k*.05,X(add(CA,pol(255-j*150/(sm_.length-1),arc)))); });
+    SMALL2[s].forEach((n,k)=>{ go(n,lp+.3+k*.06,lp+2.6+k*.06,X(S2[k]),[X([-70-k*3,-15]),X([-70-k*3,15])]); show(EG[EOFF[s]+n1.length+k],lp+2.5+k*.06,0); carry(n,lp+2.6+k*.06,DEP); });
+    // Fan around the bowl from the two approaches, preserving each lane.
+    sm_.forEach((n,k)=>{
+      const j=n1.indexOf(n), south=SMALL2[s].indexOf(n);
+      const angle=j<0?55+south*55:-j*180/(n1.length-1);
+      const lane=j<0?[-71-south*9,12]:[N1[j][0],-12];
+      go(n,l8+.5,l8+2.1,X(lane));
+      go(n,l8+2.1,l8+2.65,X(j<0?lane:[-69.75-3.65*j,-10]));
+      go(n,l8+2.65,l8+3.95,X(add(CA,pol(angle,7.5))));
+    });
     burst(DEP,X(CA),'#9fe870',7); for(let k=0;k<5;k++) rawl.push([DEP,l9+3.6-k*.5,X(add(CA,pol(140+k*22,4+k%2*1.6)))]);
-    G.forEach((n,k)=>{ if(sm_.includes(n)) go(n,DEP+.5+k*.05,DEP+2.6+k*.05,SEC2(s,k)); else go(n,l8+.7+k*.05,l8+3.6+k*.05,SEC2(s,k)); });
+    G.forEach((n,k)=>{
+      const lane=-69-k%5*3.45;
+      const carrier=sm_.includes(n);
+      const via=carrier?[X([n1.indexOf(n)>=Math.ceil(n1.length/2)?-86:-71,6]),X([lane,11]),X([lane,16])]:[X([-70,-15]),X([-70,8]),X([lane,16])];
+      go(n,(carrier?DEP+.5:l8+.7)+k*.05,(carrier?DEP+2.6:l8+3.6)+k*.05,SEC2(s,k),via);
+    });
   });
   channel(l1+.6,l1+3.2,'Malice','ledge',{col:'#c58cff',secs:0,stop:l1+2.3,stopText:'Interrupted'}); flt(l1+2.3,'wdL','Interrupted','g');
   allHit(l4+1.6,'#ffe1a6',1); allHit(BK1+.1,'#9fe870',.6); allHit(BK2+.1,'#9fe870',1.2); shake(BK2,.35,.5); flt(BK1+.1,'wdL','Blight Vein','r'); flt(BK2+.1,'wdL','Blight Vein ×5','r');
   flt(l9+3.2,I('Lilwoyer'),'Potion','g'); allHit(l9+3.2,'#8fe3a8',.7);
   card('small',l6-.2,l9-.2); names(IDS(SMALL.L),l6,l8+1); names(IDS(SMALL.R),l7,l8+1);
   lab(l0+.3,l1-.2,'Doomscale Warden','wdL',0,-6,'#d9b8ff'); lab(l0+1.2,l1-.2,'Cauldron',CA,0,-36,'#9fe870');
-  lab(l0+2,l1-.2,'Section one',[-78,-22],0,0,'#ffffff'); lab(l0+2.6,l1-.2,'Section two',[-78,30],0,0,'#ffffff');
+  lab(l0+2,l1-.2,'1 • Warden corridor',[-76,-40],0,0,'#ffffff'); lab(l0+2.6,l1-.2,'2 • Close egg corridor',[-76,40],0,0,'#ffffff');
   lab(l1+.3,l2-.2,'Alive: the eggs are protected. Interrupt Malice','wdL',0,-6,'#d9b8ff');
-  lab(l2+.3,SHL+.2,'First three shells: by 3:12',[-76,-4],0,-50,'#e9f2e2'); lab(SHL+.4,l3-.2,'Stack on the Warden','wdL',0,-6,'#ffe1a6');
+  lab(l2+.3,SHL+.2,'First three shells: by 3:12',[-76,-25],0,-50,'#e9f2e2'); lab(SHL+.4,l3-.2,'Stack on the Warden','wdL',0,-6,'#ffe1a6');
   lab(l3+.4,l4-.2,'Grasping Fangs: six tethers','wdL',0,-6,'#ff9a90');
   lab(l4+.3,BK1,'3:25  "Defensives into Stack"','wdL',0,-6,'#ffe1a6'); lab(BK1+.2,BK2,'One break: Blight Vein on the whole raid','wdL',0,-6,'#ff9a90'); lab(BK2+.2,l5-.1,'3:33  the other five, together','wdL',0,-6,'#ff9a90');
   lab(l5+.8,l6-.2,'3:42  "Pick up Egg"',[-76,-8],0,-50,'#bfe89a'); lab(l7+.3,l8-.2,'The right ledge: the same, mirrored',[76,-8],0,-56,'#bfe89a');
@@ -486,18 +560,23 @@ function choreo(){
   draw(t=>{ const sh=env(t,sd+.5,SHL,.4,.1); if(sh>0) ['L','R'].forEach(s=>{ for(let k=0;k<3;k++) ring(MIR[s](N1[k]),2.1,'#e9f2e2',sh,{w:.35,glow:.6,fill:.12}); });
     ['L','R'].forEach(s=>TETH[s].forEach((n,k)=>{ const a=env(t,l3+.4,k?BK2:BK1,.3,.1); if(a>0) beam(MIR[s](WARD),posOf(I(n),t),.35,'#ff4d4d',a,{dash:.7,sp:1.4}); }));
     [BK1,BK2].forEach((b,i)=>{ const u=t-b; if(u>=0&&u<1.2) ['L','R'].forEach(s=>wave(MIR[s](WARD),eout(u/1.2)*(i?40:26),1.6,'#9fe870',(1-sm(u/1.2))*.8,.3)); });
-    const ln=env(t,l8+.3,DEP,.3,.2); if(ln>0) [[-72,-9],[-76,-5],[-80,-11]].forEach((p,i)=>arrow(p,add(CA,[-4-i*2.4,-6+i*1.5]),'#bfe89a',ln*.6,{w:.3,dash:1,head:1.4}));
+    const ln=env(t,l8+.3,DEP,.3,.2); if(ln>0) [[-70,-20],[-76,-20],[-82,-20]].forEach((p,i)=>arrow(p,add(CA,[6-i*5.8,-6]),'#bfe89a',ln*.6,{w:.3,dash:1,head:1.4}));
     rawl.forEach(([a,b,p])=>{ const r=env(t,a,b,.2,.2); if(r>0){ ring(p,1.1,'#ff9a3d',r,{w:.25,fill:.6}); } }); });
 
   /* ---------------- 11. Big eggs and kicks ---------------- */
   const b0=P('bigeggs',0), b1=P('bigeggs',1), b2=P('bigeggs',2), b3=P('bigeggs',3), b4=P('bigeggs',4), b5=P('bigeggs',5), b6=P('bigeggs',6), b7=P('bigeggs',7), b8=P('bigeggs',8), DEPB=b4+3.4; rw('bigeggs',S('bigeggs')+.15);
-  cam(S('bigeggs')-.3,2.2,0,108,58,-75,2); cam(b3-.3,2.2,0,108,58,75,2); cam(b4-.3,2.2,0,96,56,-73,6); cam(b7-.3,2.2,0,96,56,73,6); cam(b8-.3,2.4,0,246,58,0,4);
-  const DP={d1:[-69,3],d2:[-69,19],d3:[69,3],d4:[69,19]}, DM={d1:'skull',d2:'moon',d3:'diamond',d4:'cross'}, KP={d1:[-73,6],d2:[-73,16],d3:[73,6],d4:[73,16]};
+  cam(S('bigeggs')-.3,2.2,0,176,65,-76,0); cam(b3-.3,2.2,0,176,65,76,0); cam(b4-.3,2.2,0,110,58,-73,0); cam(b7-.3,2.2,0,110,58,73,0); cam(b8-.3,2.4,0,274,62,0,0);
+  const DP={d1:[-73,-5],d2:[-73,5],d3:[73,-5],d4:[73,5]}, DM={d1:'skull',d2:'moon',d3:'diamond',d4:'cross'}, KP={d1:[-69,-5],d2:[-69,5],d3:[69,-5],d4:[69,5]};
   ['L','R'].forEach(s=>{ const X=MIR[s], t0=s==='L'?b2:b3, pe=s==='L'?PE('bigeggs',2):PE('bigeggs',3), fr=BIG[s].far, cl=BIG[s].close;
-    go(fr,t0+.4,pe-.6,X(add(BFAR,[2.4,1.4])),[X([-80,-4])]); go(cl,pe-2.2,pe-.6,X(add(BCLOSE,[2.4,-1.4])));
+    go(fr,t0+.4,pe-.6,X(add(BFAR,[-1.6,1.4])),[X([-72,15]),X([-72,-15]),X([-72,-37])]); go(cl,pe-2.2,pe-.6,X(add(BCLOSE,[2.4,-1.4])));
     show('b'+s+'f',pe-.4,0); show('b'+s+'c',pe-.4,0); carry(fr,pe-.4,DEPB,1); carry(cl,pe-.4,DEPB,1);
-    go(fr,b4+.3,b4+3.2,X(add(CA,[-4.5,-3.2])),[X([-78,-2])]); go(cl,b4+1.2,b4+3.2,X(add(CA,[-4.5,3.2]))); burst(DEPB,X(CA),'#ffe07a',8);
-    go(TANK[s],DEPB+.2,DEPB+1.4,X([-73,11])); go(fr,DEPB+.5,DEPB+2,X([-80,8])); go(cl,DEPB+.5,DEPB+2,X([-80,14])); });
+    go(fr,b4+.3,b4+3.2,X(add(CA,[1,-4.5])),[X([-73,-36]),X([-76,-15])]); go(cl,b4+1.2,b4+3.2,X(add(CA,[1,4.5])),[X([-76,15])]); burst(DEPB,X(CA),'#ffe07a',8);
+    SIDE[s].forEach((n,k)=>{
+      if(n===fr||n===cl)return;
+      const dest=n===TANK[s]?[-71,0]:[-67-(k%4)*2,6+Math.floor(k/4)*2];
+      go(n,b4+.4+k*.04,DEPB+.15,X(dest),[X([-70-k%4*1.4,15])]);
+    });
+    go(fr,DEPB+.5,DEPB+2,X([-68,-4])); go(cl,DEPB+.5,DEPB+2,X([-68,4])); });
   Object.keys(DP).forEach(d=>{ mv(d,DEPB-.2,DEPB-.19,DP[d]); show(d,DEPB+.2,1); face(d,DEPB,d<'d3'?180:0); lab(b5+.3,S('inter')-.2,CAPW(DM[d]),d,0,-4,MKC[DM[d]]); });
   KICK.forEach(q=>{ const d=Object.keys(DM).find(x=>DM[x]===q[0]); go(q[1],b5+.6,b5+1.8,KP[d]); });
   channel(b5+1,b5+3.6,'Anguished Cry','bigeggs',{col:'#6fd6e8',secs:0,stop:b5+2.8,stopText:'Interrupted'}); ['d1','d2','d3','d4'].forEach(d=>flt(b5+2.8,d,'Interrupted','g'));
@@ -511,7 +590,7 @@ function choreo(){
   lab(DEPB+.3,b5-.2,'Weakened Doomscales','d1',0,-4,'#9fe7f3'); lab(b4+.4,DEPB,'Both in together',CA,0,-40,'#ffe07a');
   lab(b8+.3,E('bigeggs')-.3,'Casts 15 s apart: three each',[0,0],0,-10,'#9fe7f3');
   draw(t=>{ const g=env(t,b0,PE('bigeggs',3)-.4,.3,.3); if(g>0) ['L','R'].forEach(s=>[BFAR,BCLOSE].forEach(p=>ring(MIR[s](p),3.2,'#ffe07a',g*(.6+.3*Math.sin(t*4)),{w:.35,glow:1})));
-    const r=env(t,b2+.2,PE('bigeggs',2)-.6,.3,.3); if(r>0) arrow([-80,12],[-84,-20],'#ffe1a6',r*.8,{w:.4,dash:1.2,head:1.8});
+    const r=env(t,b2+.2,PE('bigeggs',2)-.6,.3,.3); if(r>0) arrow([-72,25],[-72,-40],'#ffe1a6',r*.8,{w:.4,dash:1.2,head:1.8});
     const k=env(t,b5+.8,b8,.3,.3); if(k>0) KICK.forEach(q=>{ const d=Object.keys(DM).find(x=>DM[x]===q[0]), p=posOf(I(q[1]),t); ring(p,1.9,MKC[q[0]],k,{w:.36,glow:1}); beam(p,DP[d],.25,MKC[q[0]],k*.8,{dash:.6,sp:1.6}); }); });
 
   /* ---------------- 12. Back to the platform ---------------- */
@@ -520,13 +599,13 @@ function choreo(){
   mv('boss',k0,k0+.01,BE); face('boss',k0,[0,0]); show('boss',k0+1.4,1); burst(k0+1.4,[38,0],'#9fe870',12);
   const AMP={'Kenkèn':[30,9],'Shieldchuker':[30,-9],'Churdles':[33,-3.2],'Disarmonia':[33,3.2],'Lilwoyer':[29.5,-1.6],'Lucali':[29.5,2]};
   ALLN.filter(n=>!AMP[n]).forEach((n,k)=>AMP[n]=add(BE,pol(180-47+94*k/13,k%2?21:27)));
-  RIGHT.forEach((n,k)=>go(n,k0+.8+k*.07,k0+4.4+k*.07,AMP[n],[[57,11],[38,11]]));
-  LEFT.filter(n=>n!=='Fancypantsz'&&n!=='Shieldchuker').forEach((n,k)=>go(n,k0+1.5+k*.07,k0+5.4+k*.07,AMP[n],[[-57,11],[-38,11]]));
-  go('Fancypantsz',k0+.5,k0+2.8,[-30,10],[[-57,11],[-38,11]]); go('Shieldchuker',k0+.6,k0+1.8,[-61.5,11]);
-  mv('d3',k0+1,k0+4.8,[34,13],[[57,11],[38,11]]); mv('d4',k0+1.2,k0+5,[37,8],[[57,11],[38,11]]); mv('d1',k0+.8,k0+2,[-64,8]); mv('d2',k0+.8,k0+2,[-64,14]);
+  RIGHT.forEach((n,k)=>go(n,k0+.8+k*.07,k0+4.4+k*.07,AMP[n],[[57,0],[38,11]]));
+  LEFT.filter(n=>n!=='Fancypantsz'&&n!=='Shieldchuker').forEach((n,k)=>go(n,k0+1.5+k*.07,k0+5.4+k*.07,AMP[n],[[-57,0],[-38,11]]));
+  go('Fancypantsz',k0+.5,k0+2.8,[-30,10],[[-57,0],[-38,11]]); go('Shieldchuker',k0+.6,k0+1.8,[-61.5,0]);
+  mv('d3',k0+1,k0+4.8,[34,13],[[57,0],[38,11]]); mv('d4',k0+1.2,k0+5,[37,8],[[57,0],[38,11]]); mv('d1',k0+.8,k0+2,[-64,-4]); mv('d2',k0+.8,k0+2,[-64,4]);
   mv(I('Shieldchuker'),GR,GR+.6,[-31,12],[],{lin:1}); hit(GR+.6,I('Shieldchuker'),'#ffffff',1.2);
   go('Fancypantsz',k2+.2,k2+2.6,AMP['Fancypantsz']); go('Shieldchuker',k2+.2,k2+2.8,AMP['Shieldchuker']);
-  mv('d1',GR+.8,k2+3.2,[34,-13],[[-57,11],[-38,11],[0,-6]]); mv('d2',GR+1,k2+3.4,[37,-8],[[-57,11],[-38,11],[0,-2]]);
+  mv('d1',GR+.8,k2+3.2,[34,-13],[[-57,0],[-38,11],[0,-6]]); mv('d2',GR+1,k2+3.4,[37,-8],[[-57,0],[-38,11],[0,-2]]);
   ['d1','d2','d3','d4'].forEach(d=>face(d,k2+3.4,[0,0]));
   channel(k2+3.6,k2+5.6,'Anguished Cry','bigeggs',{col:'#6fd6e8',secs:0,stop:k2+5,stopText:'Interrupted'});
   allHit(k3+1.2,'#ffd75e',1.1); flt(k3+1.3,[24,0],'Bloodlust','y');
@@ -534,7 +613,7 @@ function choreo(){
   lab(k0+.3,k1-.2,'4:41  jump back',[0,0],0,-10,'#ffd75e'); lab(k1+.3,GR-.6,'Jump 1: Fancypantsz',I('Fancypantsz'),0,-36,'#ffffff'); lab(GR-.5,k2-.2,'Jump 3: "Grip" Shieldchuker',I('Shieldchuker'),0,-36,'#ffffff');
   lab(k2+2.8,k3-.2,'Doomscales: two each side of her; keep kicking','boss',0,-8,'#9fe7f3');
   lab(k3+.3,E('back')-.3,'Second damage window: 44% or lower','boss',0,-8,'#ffcf9a');
-  draw(t=>{ const a=env(t,k0,k1+1,.3,.5); if(a>0){ arrow([-56,11],[-37,11],'#ffd75e',a,{w:.8,head:3,dash:2}); arrow([56,11],[37,11],'#ffd75e',a,{w:.8,head:3,dash:2}); }
+  draw(t=>{ const a=env(t,k0,k1+1,.3,.5); if(a>0){ arrow([-56,0],[-37,11],'#ffd75e',a,{w:.8,head:3,dash:2}); arrow([56,0],[37,11],'#ffd75e',a,{w:.8,head:3,dash:2}); }
     const g=env(t,GR-.8,GR+.7,.2,.2); if(g>0) beam(posOf(I('Fancypantsz'),t),posOf(I('Shieldchuker'),t),.5,'#ffffff',g,{dash:1,sp:3});
     const k=env(t,k2+3.2,k3,.3,.3); if(k>0) KICK.forEach(q=>{ const d=Object.keys(DM).find(x=>DM[x]===q[0]); q.slice(1).forEach((n,i)=>{ const p=posOf(I(n),t); beam(p,posOf(d,t),i?.14:.28,MKC[q[0]],k*(i?.5:.9),{dash:.6,sp:1.6}); }); });
     const h=env(t,k3,E('back')-.2,.4,.4); if(h>0) ring(BE,7+1.2*Math.sin(t*6),'#ffb366',h,{w:.6,glow:1,fill:.12}); });

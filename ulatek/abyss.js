@@ -238,7 +238,7 @@ window.Abyss=(()=>{
     const extras=new T.Group();
     extras.visible=false;
     const liquids=[];
-    // Decorate the existing ledges without moving their stairs or cauldrons.
+    // Both modes use the same landing, doorways and corridor footprints.
     function replace(obj,next){
       const original=obj.material;
       changes.push(on=>{obj.material=on?next:original;});
@@ -255,22 +255,17 @@ window.Abyss=(()=>{
       repeats.push(map);
       return mat(color,map,5);
     }
-    const slab=masonry(3,6,0x9aabb6),back=masonry(8,1,0x94a19c),steps=masonry(1,1,0x99aebb);
-    const runner=masonry(3,1,0x688bd3),pillar=masonry(2,2,0xc3c8c5);
+    const finishes={floor:masonry(3,3,0x97aaa9),wall:masonry(2,1,0x939572),
+      stairs:masonry(1,2,0xb6ba91),trim:mat(0x8a8848),inlay:mat(0x377075)};
     const broth=new T.MeshBasicMaterial({map:pool,color:0xdfff80});
     for(const o of ledges.children){
-      const {type,parameters:p}=o.geometry,{x,z}=o.position;
-      if(type==='BoxGeometry') replace(o,p.height<1?runner:p.width>30?slab:p.depth>60?back:steps);
+      const {type}=o.geometry,{x,z}=o.position;
+      const finish=finishes[o.userData.finish];
+      if(finish) replace(o,finish);
       if(type==='CircleGeometry'){replace(o,broth);liquids.push(o);}
       if(type==='CylinderGeometry'){
-        if(p.height>8){
-          replace(o,pillar);
-          for(const y of [1,10.5,11.6]) ring(extras,art.gold,x,y,z,1.67-y*.022,.17);
-          mesh(extras,new T.OctahedronGeometry(1.2),art.acid,x,12.9,z).scale.y=1.6;
-        }else{
-          replace(o,art.teal);
-          for(const y of [.4,2.55]) ring(extras,art.gold,x,y,z,2.22+.24*y,.2);
-        }
+        replace(o,art.teal);
+        for(const y of [.4,2.55]) ring(extras,art.gold,x,y,z,2.22+.24*y,.2);
       }
     }
     ledges.add(extras);
