@@ -34,11 +34,12 @@ try{ const p=G.roster.find(q=>q.name===localStorage.getItem(ME_KEY)); if(p) setM
 
 /* ----- clock ----- */
 let dead=false, off=0, blobUrl=null, pendingBlob=null;
+const NSRC=au.getAttribute('src')||'narration.mp3';
 const audioOk=()=>!dead&&au.readyState>=2&&!au.error;
 /* Load the narration into memory so seeking never depends on the host answering range requests; if a blob source is not allowed, keep the file. */
 const useBlob=()=>{ if(!pendingBlob||playing) return; blobUrl=pendingBlob; pendingBlob=null; au.src=blobUrl; au.load(); };
-try{ if(G.audio!==false) fetch('narration.mp3').then(r=>r.ok?r.blob():null).then(b=>{ if(b){ pendingBlob=URL.createObjectURL(b); useBlob(); } }).catch(()=>{}); }catch(e){}
-au.addEventListener('error',()=>{ if(blobUrl&&au.src===blobUrl){ blobUrl=null; au.src='narration.mp3'; au.load(); } });
+try{ if(G.audio!==false) fetch(au.getAttribute('src')||'narration.mp3').then(r=>r.ok?r.blob():null).then(b=>{ if(b){ pendingBlob=URL.createObjectURL(b); useBlob(); } }).catch(()=>{}); }catch(e){}
+au.addEventListener('error',()=>{ if(blobUrl&&au.src===blobUrl){ blobUrl=null; au.src=NSRC; au.load(); } });
 function play(){ if(ended){ seek(0); } started=true; ended=false; playing=true; last=performance.now(); $('gate').hidden=true; $('endg').hidden=true; $('sumg').hidden=true;
   if(audioOk()||au.readyState>0){ try{ au.currentTime=T; au.playbackRate=rate; const p=au.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} } else { try{ au.load(); au.play().catch(()=>{}); }catch(e){} }
   ui(); }

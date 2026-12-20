@@ -203,8 +203,8 @@ const steps=[
   li:[`The Wretch's bubble: ${T('10 yards')}. Outside it: a heavy hit and a ${T('12 s')} poison`, `<span class="my">Carriers</span>Spread around the add, in your fixed spot: ${J(CARR)}`, `Only casts one and three need the spread`]},
  {id:'soaks', t:'Tentacle soaks', sub:'0:40 and 0:43', icon:'soaks', short:'Carriers spread in, fillers get in', c:'#8fe9ff',
   li:[`Two slams, ${T('3 s')} apart; more players inside, less damage`, `<span class="my">Right Soak #1, eggs</span>${J(S1E)}`, `<span class="my">Right Soak #1, fillers</span>${J(S1F)}`, `<span class="my">Left Soak #2, eggs</span>${J(S2E)}`, `<span class="my">Left Soak #2, fillers</span>${J(S2F)}`, `First set: moon then skull, or cross then square`]},
- {id:'waves', t:'Caustic Waves', sub:'And the tanks', icon:'waves', short:'Dodge; stack in melee at 1:07', c:'#6fe8a8',
-  li:[`Waves from alternating sides: dodge`, `${T('1:07')}: stack in melee for Fester Burst two`, `<span class="my">Tanks</span>Mother's Wrath stacks Stone Venom: trade places on high stacks`]},
+ {id:'waves', t:'Caustic Waves', sub:'And the tanks', icon:'waves', short:'Opposite the pulled wing; melee at 1:07', c:'#6fe8a8',
+  li:[`She pulls one wing back: the wave crosses from that side`, `Run to the other side; the next comes from the opposite wing`, `Mythic: three smaller waves from her tail`, `A hit stacks a poison; a wave through a carrier is a Viper`, `${T('1:07')}: stack in melee for Fester Burst two`, `<span class="my">Tanks</span>Mother's Wrath stacks Stone Venom: trade places on high stacks`]},
  {id:'set2', t:'Second egg set', sub:'1:45 to the first damage window', icon:'set2', short:'Triangle 2:14, diamond 2:17, then 66%', c:'#ff8a7a',
   li:[`${T('1:48')}: Fester Burst three, same spread`, `${T('1:50')}: ranged carriers pick up`, `<span class="my">Right Soak #1</span>Triangle, ${T('2:14')}`, `<span class="my">Left Soak #2</span>Diamond, ${T('2:17')}`, `Bubble straight after; dodge waves at ${T('2:26')}`, `Rage of the Shackled: ${T('66%')} or lower`]},
  {id:'sides', t:'Sides', sub:'2:54: split left and right', icon:'sides', short:'Left: square. Right: moon', c:'#9fd0ff',
@@ -251,7 +251,7 @@ function choreo(){
   const carry=(n,t0,t1,big)=>carries.push([I(n),t0,t1,big]);
   const slam=(t0,t1,p,col='#8fe9ff')=>{ slams.push([t0,t1,p,col]); shake(t1,.35,.5); burst(t1,p,col,11); allHit(t1+.05,col,.4); };
   const bubble=(t0,t1,who)=>{ bubbles.push([t0,t1,who]); channel(t0,t1,'Fester Burst','fester',{col:'#c8f06a',secs:0}); burst(t1,posOf(who,t1),'#c8f06a',13); allHit(t1+.05,'#c8f06a',.5); };
-  const cwave=(t0,t1,a0,b0,a1,b1)=>cw.push([t0,t1,a0,b0,a1,b1]);
+  const cwave=(t0,t1,a0,b0,a1,b1,small)=>cw.push([t0,t1,a0,b0,a1,b1,small]);
   const EG=Array.from({length:15},(_,i)=>'g'+(i+1));
   const egg=(k,p,t)=>{ mv(EG[k],t-.3,t-.29,p); show(EG[k],t,1); };
   const cluster=(c,k,n,r=1.35)=>add(c,pol(k*137.5,r*Math.sqrt(k+.6)));
@@ -359,8 +359,16 @@ function choreo(){
   const w0=S('waves'), wa=P('waves',0), wb=P('waves',1), wc=P('waves',2), wd=P('waves',3), FB2=PE('waves',2)-.2; rw('waves',w0+.15);
   ALLN.forEach((n,k)=>go(n,w0+.2+k*.03,w0+2.4+k*.03,BASE[n])); mv('wre',w0+.2,w0+2.6,WM);
   const back=ALLN.filter(n=>BASE[n][1]>-22), east=n=>[4+(BASE[n][0]+36)/72*25,BASE[n][1]*.9], west=n=>[-4-(36-BASE[n][0])/72*25,BASE[n][1]*.9];
-  cwave(wa+1.2,wa+4.6,[-36,-22],[-1,-22],[-36,40],[-1,40]); back.forEach((n,k)=>go(n,wa+.5+k*.03,wa+1.9+k*.03,east(n)));
-  cwave(wb+.9,wb+4.4,[1,-22],[36,-22],[1,40],[36,40]); back.forEach((n,k)=>go(n,wb+.2+k*.03,wb+1.6+k*.03,west(n)));
+  // she pulls one wing back and the wave rolls down that side of the platform; the next comes from the other wing; on Mythic the tail adds three
+  const WV1=wa+3.2, WV2=wb+2.4, TW=wb+6.4;
+  cwave(WV1,WV1+3.6,[-36,-24],[-1,-24],[-36,40],[-1,40]); back.forEach((n,k)=>go(n,wa+1.4+k*.03,wa+2.8+k*.03,east(n)));
+  cwave(WV2,WV2+3.4,[1,-24],[36,-24],[1,40],[36,40]); back.forEach((n,k)=>go(n,wb+.6+k*.03,wb+2+k*.03,west(n)));
+  [72,86,100].forEach((a,i)=>{ const c=add(TLP,pol(a,6)), e=add(TLP,pol(a,78)), n=pol(a+90,4.5); cwave(TW+i*1.1,TW+i*1.1+2.6,add(c,n),add(c,[-n[0],-n[1]]),add(e,n),add(e,[-n[0],-n[1]]),1); });
+  lab(wa+.8,WV1+.4,'Left wing pulled back: the wave comes down the left',[-19,-30],0,-30,'#ff9a90'); lab(wa+1.6,WV1+3.4,'Safe side',[19,6],0,0,'#8fe3a8');
+  lab(wb+.3,WV2+.4,'Right wing next: cross back',[19,-30],0,-30,'#ff9a90'); lab(wb+.8,WV2+3.2,'Safe side',[-19,6],0,0,'#8fe3a8');
+  lab(TW-.4,TW+4.6,'Mythic: three smaller waves from her tail',[20,-22],0,0,'#ffe1a6');
+  draw(t=>{ [[wa+.6,WV1+.3,-1],[wb+.2,WV2+.3,1]].forEach(([a,b,sx])=>{ const v=env(t,a,b,.3,.3); if(v<=0) return; beam([sx*18.5,-24],[sx*18.5,36],35,'#ff4d4d',v*(.13+.05*Math.sin(t*8))); ring([sx*13,-41],5+.6*Math.sin(t*9),'#ff655a',v,{w:.5,glow:1}); arrow([sx*18.5,-22],[sx*18.5,-6],'#ff9a90',v,{w:.8,head:3}); arrow([sx*18.5,6],[sx*18.5,22],'#ff9a90',v*.7,{w:.8,head:3}); });
+    const tv=env(t,TW-.5,TW+.6,.3,.3); if(tv>0) ring(TLP,4+.5*Math.sin(t*9),'#ffe1a6',tv,{w:.45,glow:1}); });
   ALLN.filter(n=>n!=='Kenkèn'&&n!=='Shieldchuker').forEach((n,k)=>go(n,wc+.2+k*.04,wc+2.4+k*.04,add(WM,pol(20+140*k/17,3.2+(k%3)*2.5))));
   bubble(wc+.6,FB2,'wre');
   ALLN.filter(n=>n!=='Kenkèn'&&n!=='Shieldchuker').forEach((n,k)=>go(n,wd+.2+k*.03,wd+2.2+k*.03,BASE[n]));
@@ -368,7 +376,6 @@ function choreo(){
   badge('mt',MW+.3,SWP+2.6,t=>String(Math.min(8,1+Math.floor((t-MW-.3)/.4))));
   go('Kenkèn',SWP,SWP+1.4,TT,[[6,-28]]); go('Shieldchuker',SWP,SWP+1.4,TB,[[5,-35]]);
   show('wre',P('waves',4)+1.6,0); burst(P('waves',4)+1.6,WM,'#c8f06a',5);
-  lab(wa+.6,wc-.2,'Caustic Waves: dodge',[0,8],0,-150,'#9ff0c0');
   lab(wc+.3,FB2,'1:07  "stay in melee": Fester Burst two, no spread','wre',0,-6,'#c8f06a');
   lab(MW,SWP-.2,"Mother's Wrath: Stone Venom stacks",'mt',0,40,'#ffb3a8'); lab(SWP,P('waves',4)-.2,'The tanks trade places',[5,-32],0,44,'#ffe1a6');
   lab(P('waves',4)+.3,E('waves')-.3,'The Wretch dies along the way','wre',0,-6,'#dff7c9');
@@ -578,7 +585,7 @@ function choreo(){
     carries.forEach(([x,a,b,big])=>{ if(t>=a&&t<b){ const p=posOf(x,t); ring(p,big?2.2:1.5,big?'#ffe07a':'#9fe870',1,{w:.3,fill:.28,glow:big?.8:0}); } });
     slams.forEach(([a,b,p,col])=>{ const v=env(t,a,b,.3,.05); if(v>0){ const k=clamp((t-Math.max(a,b-3))/Math.min(3,b-a)); ring(p,8.5,col,v,{w:.4,dash:1.1,sp:.5,fill:.07}); ring(p,8.5*k,col,v*.5,{w:.1,fill:.2}); } });
     bubbles.forEach(([a,b,who])=>{ const v=env(t,a,b,.3,.05); if(v>0) ring(posOf(who,t),10,'#c8f06a',v,{w:.45,glow:.8,fill:.08}); });
-    cw.forEach(([a,b,a0,b0,a1,b1])=>{ const v=env(t,a,b,.3,.3); if(v>0){ const u=(t-a)/(b-a), p=[lerp(a0[0],a1[0],u),lerp(a0[1],a1[1],u)], q=[lerp(b0[0],b1[0],u),lerp(b0[1],b1[1],u)]; beam(p,q,4.5,'#4fd66a',v*.55); beam(p,q,.5,'#c8ffb0',v); } });
+    cw.forEach(([a,b,a0,b0,a1,b1,small])=>{ const v=env(t,a,b,.3,.3); if(v>0){ const u=(t-a)/(b-a), L=dist(a0,a1), W=small?2.2:5; [0,1,2].forEach(i=>{ const d=u*L-i*(small?2.4:4.6); if(d<0) return; const p=toward(a0,a1,d), q=toward(b0,b1,d), al=v*(1-i*.3); beam(p,q,W,'#4fd66a',al*.5); beam(toward(a0,a1,d+W/2),toward(b0,b1,d+W/2),.55,'#d8ffc0',al); }); if(!small){ const p0=toward(a0,a1,Math.max(0,u*L-12)), q0=toward(b0,b1,Math.max(0,u*L-12)); beam(toward(p0,toward(a0,a1,u*L),(u*L-Math.max(0,u*L-12))/2),toward(q0,toward(b0,b1,u*L),(u*L-Math.max(0,u*L-12))/2),Math.min(12,u*L),'#2f9a4a',v*.22); } } });
     bursts.forEach(([b,p,col,r])=>{ const u=t-b; if(u>=0&&u<.7){ wave(p,eout(u/.7)*r,.5,col,(1-u/.7)*.95,.6); if(u<.3) patch(p,r*.7,col,(1-u/.3)*.45,.5); } });
   });
   recapSlate({t0:S('recap'), title:"Mythic Ula'tek: the fight", items:[
