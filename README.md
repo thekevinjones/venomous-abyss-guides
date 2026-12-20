@@ -1,0 +1,14 @@
+# Mythic Nek'zali the Soulcoiler: narrated 3D boss guide
+
+A narrated, animated 3D walkthrough of Mythic Nek'zali the Soulcoiler, the first boss of The Venomous Abyss raid.
+
+**Live:** https://thekevinjones.github.io/nekzali-soulcoiler-guide/
+
+A static site with no build step: open `index.html` through any web server.
+
+- `index.html`, `style.css`: the page
+- `engine.js`, `guide.js`, `timings.js`, `ui.js`: the 3D scene, the script, and the player
+- `narration.mp3`: the narration (a synthetic voice)
+- `vendor/three.min.js`: three.js (MIT, see `vendor/three-LICENSE.txt`)
+
+A fan-made guide. World of Warcraft is a trademark of Blizzard Entertainment, Inc.; this project is not affiliated with or endorsed by Blizzard.
