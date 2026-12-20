@@ -190,7 +190,8 @@ function buildRoom(scene){
     [0,1,2].forEach(i=>ledges.add(mesh(new THREE.BoxGeometry(3,7,11),stone2,s*(57.5-i*3),-4.3-i*.8,11)));
     ledges.add(mesh(new THREE.CylinderGeometry(2.9,2.2,2.6,10),iron,s*-CA[0],1.3,CA[1])); const d=new THREE.CircleGeometry(2.5,16); d.rotateX(-Math.PI/2); ledges.add(mesh(d,new THREE.MeshBasicMaterial({color:0x9fe870}),s*-CA[0],2.63,CA[1]));
     [-24,28].forEach(z=>ledges.add(mesh(new THREE.CylinderGeometry(1.4,1.7,12,7),stone2,s*89,6,z))); });
-  if(window.Abyss) Abyss.install({models,top,body,ledges,wall,room:ROOM,markers,extent:A/R});
+  if(window.Abyss) Abyss.install({models,top,body,ledges,wall,room:ROOM,markers,extent:A/R,
+    radius:A,angles:PANG,marks:MK,colors:MKC});
 }
 
 /* ---------------- steps ---------------- */
@@ -252,6 +253,7 @@ function choreo(){
   const go=(n,t0,t1,p,via)=>mv(I(n),t0,t1,p,via||[]);
   const allHit=(t,col,str=.6,L=ALL)=>L.forEach((x,j)=>hit(t+j*.008,x,col,str));
   const bursts=[], carries=[], slams=[], cw=[], bubbles=[], rawl=[];
+  ROOM.cues={slams,bubbles,wings:[]};
   const burst=(t,p,col,r=6)=>bursts.push([t,p,col,r]);
   const carry=(n,t0,t1,big)=>carries.push([I(n),t0,t1,big]);
   const slam=(t0,t1,p,col='#8fe9ff')=>{ slams.push([t0,t1,p,col]); shake(t1,.35,.5); burst(t1,p,col,11); allHit(t1+.05,col,.4); };
@@ -337,7 +339,7 @@ function choreo(){
   bubble(f1+.6,FBT,'wre');
   lab(f1+.4,f2-.2,'0:37  Fester Burst: 10 yards','wre',0,-6,'#c8f06a'); lab(f2+.3,P('fester',3)-.2,'Everyone inside the bubble',FB1,0,-150,'#dff7c9');
   lab(P('fester',3)+.3,FBT,'"Spread around add": more than 3 yards apart',FB1,0,-150,'#bfe89a');
-  lab(P('fester',4)+.3,E('fester')-.3,'Casts one and three only',FB1,0,-150,'#ffe1a6');
+  lab(P('fester',4)+.3,E('fester')-.3,'Every cast inside • Spread on 1 and 3',FB1,0,-150,'#ffe1a6');
   draw(t=>{ const w=env(t,f0+.1,f0+1.7,.2,.3); if(w>0) ring(WOMB,7,'#c8f06a',w,{w:.35,dash:1,sp:.6,fill:.1}); });
 
   /* ---------------- 6. Tentacle soaks ---------------- */
@@ -368,6 +370,11 @@ function choreo(){
   const back=ALLN.filter(n=>BASE[n][1]>-22), east=n=>[6+(BASE[n][0]+36)/72*22,gapY(n)], west=n=>[-6-(36-BASE[n][0])/72*22,gapY(n)];
   // she pulls one wing back and the wave rolls down that side of the platform; the next comes from the other wing; on Mythic the tail adds three
   const WV1=wa+3, WV2=wb+2.6, TW=wb+7;
+  // Frame the lifted feathers and the opposite escape lanes at the same time.
+  cam(w0-.85,1.35,0,189,61,0,-12);
+  cam(wc-.5,1.9,0,87,54,2,-24);
+  cam(wd-.3,1.8,0,117,51,6,-18);
+  ROOM.cues.wings.push([wa+.6,WV1,-1],[wb+.2,WV2,1]);
   cwave(WV1,WV1+4.2,[-33,-24],[-33,30],[33,-24],[33,30]); back.forEach((n,k)=>go(n,wa+1.2+k*.03,wa+2.7+k*.03,east(n)));
   cwave(WV2,WV2+4.2,[33,-24],[33,30],[-33,-24],[-33,30]); back.forEach((n,k)=>go(n,wb+.5+k*.03,wb+2.1+k*.03,west(n)));
   [[20,96],[8,84],[-3,100]].forEach(([x,a],i)=>{ const c=[x,-34], e=add(c,pol(a,74)), n=pol(a+90,4); cwave(TW+i*1.1,TW+i*1.1+3,add(c,n),add(c,[-n[0],-n[1]]),add(e,n),add(e,[-n[0],-n[1]]),1); });
@@ -392,7 +399,8 @@ function choreo(){
   /* ---------------- 8. The second egg set ---------------- */
   const s20=P('set2',0), s21=P('set2',1), s22=P('set2',2), s23=P('set2',3), s24=P('set2',4), s25=P('set2',5), s26=P('set2',6), s27=P('set2',7), FB3T=PE('set2',1)+.2, SL3=s25+3, SL4=s25+4.3, FB4T=s26+2.8; rw('set2',S('set2')+.15);
   cam(S('set2')-.3,2,0,132,68,0,0); cam(s21-.3,2.2,0,70,58,FB3[0],FB3[1]); cam(s22+.1,2,0,132,68,0,0); cam(s24-.3,2.2,0,84,58,0,18); cam(s27-.3,2.4,0,104,48,0,-12);
-  CARR.forEach((n,k)=>egg(k,EGGP[n],s20+.3+k*.08)); mv('wre',s20,s20+.01,FB3); show('wre',s20+1,1);
+  // Eggs can be visible during the wave sequence, well before the pickup call.
+  CARR.forEach((n,k)=>egg(k,EGGP[n],wd+.6+k*.08)); mv('wre',s20,s20+.01,FB3); show('wre',s20+1,1);
   const C2=n=>S1E.includes(n)?SL3:SL4;
   ['Disarmonia','Churdles'].forEach((n,k)=>{ go(n,s20+1.2,s20+2.4,EGGP[n]); show(EG[CARR.indexOf(n)],s20+2.3,0); carry(n,s20+2.4,C2(n)); });
   CARR.forEach((n,k)=>go(n,s20+2.9+k*.05,s21+1.3+k*.05,add(FB3,FOFF[n])));
@@ -400,6 +408,8 @@ function choreo(){
   S2F.forEach((n,k)=>go(n,s20+2.9+k*.05,s21+1.4+k*.05,add(FB3,FNORTH[k])));
   bubble(s21+.3,FB3T,'wre');
   CARR.filter(n=>n!=='Disarmonia'&&n!=='Churdles').forEach((n,k)=>{ go(n,s22+.4+k*.06,s22+2.6+k*.06,EGGP[n]); show(EG[CARR.indexOf(n)],s22+2.5+k*.06,0); carry(n,s22+2.6+k*.06,C2(n)); });
+  ROOM.cues.wings.push([s23+.2,s23+2.6,-1]);
+  cam(s23-.65,1.05,0,189,61,0,-12);
   cwave(s23+2.6,s23+5.4,[-36,-36],[-36,-20],[36,-36],[36,-20],2); mv('wre',s23+.4,s24+1.6,FB4);
   S1E.forEach((n,k)=>go(n,s23+.4+k*.06,s24+1+k*.06,add(SK3,pol(90+k*72,5.2))));
   S2E.forEach((n,k)=>go(n,s23+.6+k*.06,s24+1.4+k*.06,add(SK4,pol(90+k*120,4.6))));
@@ -413,7 +423,7 @@ function choreo(){
   cwave(FB4T+.5,FB4T+2.9,[1,-10],[36,-10],[1,40],[36,40],3); ALLN.forEach((n,k)=>{ const p=posOf(I(n),FB4T+.3); go(n,FB4T+.3+k*.02,FB4T+1.5+k*.02,[-Math.abs(p[0])-2.5,p[1]]); });
   show('wre',s27+.6,0); ALLN.forEach((n,k)=>go(n,s27+.2+k*.03,s27+2.6+k*.03,n==='Kenkèn'?TT:n==='Shieldchuker'?TB:BASE[n]));
   names(IDS(CARR),s20,SL4+.5);
-  lab(s20+.4,s21-.2,'1:45  eight new eggs, a new Wretch',[0,0],0,-10,'#bfe89a');
+  lab(s20+.4,s21-.2,'Eggs already down • Ranged wait for Fester',[0,0],0,-10,'#bfe89a');
   lab(s21+.3,FB3T,'1:48  "Spread around add"','wre',0,-6,'#c8f06a');
   lab(s22+.3,s23-.2,'1:50  ranged carriers "pick up egg"',[0,0],0,-10,'#bfe89a');
   lab(s23+.3,s24-.2,'Through the waves, to the south',[0,-19],0,0,'#9ff0c0');
@@ -592,7 +602,7 @@ function choreo(){
   draw(t=>{
     carries.forEach(([x,a,b,big])=>{ if(t>=a&&t<b){ const p=posOf(x,t); ring(p,big?2.2:1.5,big?'#ffe07a':'#9fe870',1,{w:.3,fill:.28,glow:big?.8:0}); } });
     slams.forEach(([a,b,p,col])=>{ const v=env(t,a,b,.3,.05); if(v>0){ const k=clamp((t-Math.max(a,b-3))/Math.min(3,b-a)); ring(p,8.5,col,v,{w:.4,dash:1.1,sp:.5,fill:.07}); ring(p,8.5*k,col,v*.5,{w:.1,fill:.2}); } });
-    bubbles.forEach(([a,b,who])=>{ const v=env(t,a,b,.3,.05); if(v>0) ring(posOf(who,t),10,'#c8f06a',v,{w:.45,glow:.8,fill:.08}); });
+    bubbles.forEach(([a,b,who])=>{ const v=env(t,a,b,.3,.05); if(v>0) ring(posOf(who,t),10,ROOM.detailed?'#8fdfff':'#c8f06a',v,{w:.45,glow:.8,fill:.08}); });
     cw.forEach(([a,b,a0,b0,a1,b1,n])=>{ const v=env(t,a-.9,b,.3,.25); if(v<=0) return; n=n||5; const u=clamp((t-a)/(b-a)), p=[lerp(a0[0],a1[0],u),lerp(a0[1],a1[1],u)], q=[lerp(b0[0],b1[0],u),lerp(b0[1],b1[1],u)];
       const L=dist(p,q), r=[(q[0]-p[0])/L,(q[1]-p[1])/L], m=dist(a0,a1), d=[(a1[0]-a0[0])/m,(a1[1]-a0[1])/m], R=Math.min(3.9,L/n*.36);
       for(let i=0;i<n;i++){ const c=toward(p,q,L*(i+.5)/n); let prev=null;
@@ -610,7 +620,7 @@ function choreo(){
 
 // per frame: the venom drifts; after the intermission the four pieces move apart, and each one sinks when she destroys it
 function frame(t){
-  if(ROOM.animate) ROOM.animate(t);
+  if(ROOM.animate) ROOM.animate(t,sm((t-SHAT)/1.1));
   ROOM.vt.offset.set(t*.004,t*.0025);
   const u=sm((t-SHAT)/1.1);
   for(const q in ROOM.pieces){ const g=ROOM.pieces[q], d=PDIR[q], s=SINK[q]===undefined?0:sm((t-SINK[q])/1.8); g.position.set(d[0]*SHIFT*u,-11*s,d[1]*SHIFT*u); g.visible=s<1; }
