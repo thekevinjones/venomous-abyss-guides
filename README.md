@@ -1,8 +1,8 @@
-# Mythic Nek'zali the Soulcoiler: narrated 3D boss guide
+# The Venomous Abyss, Mythic: narrated 3D boss guides
 
-A narrated, animated 3D walkthrough of Mythic Nek'zali the Soulcoiler, the first boss of The Venomous Abyss raid.
+Narrated, animated 3D walkthroughs of Mythic bosses in The Venomous Abyss (Nek'zali the Soulcoiler and Ula'tek), with our raiders and assignments.
 
-**Live:** https://thekevinjones.github.io/nekzali-soulcoiler-guide/
+**Live:** https://thekevinjones.github.io/venomous-abyss-guides/
 
 A static site with no build step: open `index.html` through any web server.
 

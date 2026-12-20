@@ -122,7 +122,8 @@ function buildRoom(scene){
     c.strokeStyle=g; c.lineWidth=2.6*k; c.beginPath(); c.moveTo(X(p[0]),X(p[1])); c.lineTo(X(0),X(0)); c.stroke(); });
   c.fillStyle='rgba(150,120,70,.18)'; c.fillRect(X(-6),X(44),12*k,14*k);                                      // the entrance
   const tex=new THREE.CanvasTexture(cv); tex.anisotropy=8;
-  const fg=new THREE.CircleGeometry(R,96); fg.rotateX(-Math.PI/2); scene.add(new THREE.Mesh(fg,new THREE.MeshLambertMaterial({map:tex})));
+  const fg=new THREE.CircleGeometry(R,96); fg.rotateX(-Math.PI/2);
+  const floor=new THREE.Mesh(fg,new THREE.MeshLambertMaterial({map:tex})); scene.add(floor);
   const stone=M(0x2a2f2b), stone2=M(0x343a35);
   scene.add(mesh(new THREE.CylinderGeometry(R+1.6,R-9,16,48,1),M(0x1a1e1b),0,-8.05,0));
   const rim=new THREE.Mesh(new THREE.CylinderGeometry(R+1,R+1,1.6,96,1,true,.13,Math.PI*2-.26),M(0x2f3531,{side:THREE.DoubleSide})); rim.position.y=.8; scene.add(rim);
@@ -145,6 +146,7 @@ function buildRoom(scene){
   [-1,1].forEach(s=>idol.add(mesh(new THREE.SphereGeometry(.4,6,5),new THREE.MeshBasicMaterial({color:0xffd75e}),s*.7,17.4,2.5))); scene.add(idol);
   [215,243,297,325].forEach(a=>{ const p=pol(a,55); scene.add(mesh(new THREE.CylinderGeometry(1.7,2,17,7),stone2,p[0],8.5,p[1])); scene.add(mesh(new THREE.BoxGeometry(4.6,1.2,4.6),stone,p[0],17.4,p[1])); });
   [78,102].forEach(a=>{ const p=pol(a,57.5); scene.add(mesh(new THREE.CylinderGeometry(.9,1.2,3.4,6),stone2,p[0],1.7,p[1])); scene.add(mesh(new THREE.SphereGeometry(.9,7,6),new THREE.MeshBasicMaterial({color:0xffa14d}),p[0],3.9,p[1])); });
+  if(window.Temple) Temple.install({scene,floor,rim,wr,idol,stone,stone2,room:ROOM,models});
 }
 
 /* ---------------- steps ---------------- */
@@ -500,6 +502,7 @@ function frame(t){
   ROOM.coffins.forEach((lid,i)=>{ let g=0; GLOW.forEach(([k,a,b])=>{ if(k===i) g=Math.max(g,env(t,a,b,.5,.6)); }); lid.emissiveIntensity=g*(.75+.25*Math.sin(t*8)); });
   ROOM.water.rotation.y=t*.35; const hot=t>S('p2')?1:0; ROOM.light.intensity=.9+.25*Math.sin(t*2.3)+hot*.5; ROOM.water.material.color.setRGB(1,1-hot*.25,1-hot*.3);
   let c=0; CAST.forEach(([a,b])=>{ c=Math.max(c,env(t,a,b,.25,.3)); }); ACT.boss.g.userData.cast=c;
+  if(ROOM.animate) ROOM.animate(t);
 }
 
 const actors=[{id:'boss',model:'boss',h:11}].concat(

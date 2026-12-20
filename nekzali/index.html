@@ -6,6 +6,15 @@
 <title>Mythic Nek'zali the Soulcoiler: narrated 3D boss guide</title>
 <meta name="claude:search" content="A narrated, animated 3D step-by-step walkthrough of Mythic Nek'zali the Soulcoiler, first boss of The Venomous Abyss raid in World of Warcraft: Midnight Season 2. Press play and the fight plays out in a model of the room with moving role tokens, ground diagrams, cast bars, captions and an energy meter; click any of the eleven steps to jump to it. A dark raid-interface look with a step list, a scrub bar and the full script. Also called a boss strategy guide, raid guide or fight walkthrough.">
 <link rel="stylesheet" href="../style.css?v=12192216">
+<style>
+.art{display:flex;flex:none;margin-left:auto;border:1px solid #655537;background:var(--well);border-radius:5px;padding:2px}
+.art button{padding:5px 10px;color:var(--muted);font:600 13px var(--body);border-radius:3px}
+.art button:hover{color:white}
+.art button[aria-pressed=true]{background:#e4bf79;color:#191609}
+@media(max-width:1590px){.bar .lk{display:none}}
+@media(max-width:1250px){.bar{flex-wrap:wrap}.key{width:100%;order:5;margin:0;padding:0;border:0}}
+@media(max-width:490px){.bar{gap:7px;padding:7px}.bosses a,.art button{padding:5px 7px;font-size:12px}}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the walkthrough</a>
@@ -14,6 +23,10 @@
   <span class="face" id="hface"></span>
   <div class="hn"><h1>Nek'zali the Soulcoiler</h1><p>The Venomous Abyss, boss 1 <b>Mythic</b></p></div>
   <nav class="bosses" aria-label="Boss"><a href="../" class="home" title="All bosses">All bosses</a><a href="../nekzali/" class="on" aria-current="page">Nek'zali</a><a href="../ulatek/">Ula'tek</a></nav>
+  <div class="art" role="group" aria-label="Graphics">
+    <button type="button" id="detailed" aria-pressed="false" disabled>Detailed</button>
+    <button type="button" id="classic" aria-pressed="true">Low poly</button>
+  </div>
   <ul class="key" id="key" aria-label="Token key">
     <li><i style="--c:var(--tank)"></i>Tank</li><li><i style="--c:var(--heal)"></i>Healer</li>
     <li><i style="--c:var(--melee)"></i>Melee</li><li><i style="--c:var(--ranged)"></i>Ranged</li>
@@ -92,7 +105,8 @@
 <script src="../vendor/three.min.js?v=12192216"></script>
 <script src="timings.js?v=12192216"></script>
 <script src="../engine.js?v=12192216"></script>
-<script src="guide.js?v=12192216"></script>
+<script src="temple.js"></script>
+<script src="guide.js?v=temple1"></script>
 <script src="../ui.js?v=12192216"></script>
 </body>
 </html>
