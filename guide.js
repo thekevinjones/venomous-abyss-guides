@@ -29,14 +29,14 @@ const CLASSES={dk:['Death Knight','#C41E3A'], dh:['Demon Hunter','#A330C9'], dru
   shaman:['Shaman','#0070DD'], warlock:['Warlock','#8788EE'], warrior:['Warrior','#C69B6D']};
 const ROSTER=[
   ['Kenkèn','tank','dk'], ['Shieldchuker','tank','paladin'],
-  ['Rumpers','healer','paladin'], ['Boomshkala…','healer','druid'], ['Feyarah','healer','shaman'], ['Drizzsmurfin','healer','shaman'],
+  ['Rumpers','healer','paladin'], ['Boomshkalaka','healer','druid'], ['Feyarah','healer','shaman'], ['Drizzsmurfin','healer','shaman'],
   ['Renbunga','melee','rogue'], ['Disarmonia','melee','paladin'], ['Churdles','melee','monk'], ['Lilwoyer','melee','warrior'], ['Lucali','melee','dk'],
   ['Greezie','ranged','mage'], ['Ayayablast','ranged','mage'], ['Lilpapsmeår','ranged','shaman'], ['Kagenawa','ranged','evoker'], ['Badowlands','ranged','priest'],
   ['Softtcore','ranged','warlock'], ['Darkovia','ranged','druid'], ['Vandar','ranged','hunter'], ['Ashe','ranged','hunter']
 ];
 const WELL1=['Renbunga','Disarmonia','Vandar','Greezie','Feyarah'];              // Realm Group 1: "Group 1 go in"
 const WELL2=['Churdles','Lilwoyer','Ashe','Ayayablast','Rumpers'];               // Realm Group 2: "Group 2 go in"
-const SOAKERS=['Kenkèn','Shieldchuker','Churdles','Disarmonia','Renbunga','Lilwoyer','Lucali','Rumpers','Boomshkala…','Feyarah'];   // Hungering Pyre: in the circle. Everyone else stays out.
+const SOAKERS=['Kenkèn','Shieldchuker','Churdles','Disarmonia','Renbunga','Lilwoyer','Lucali','Rumpers','Boomshkalaka','Feyarah'];   // Hungering Pyre: in the circle. Everyone else stays out.
 const ROLEN={tank:0,healer:0,melee:0,ranged:0}, IDOF={}, NAMES={}, COLS={};
 ROSTER.forEach(([name,role,cls])=>{ if(!(role in ROLEN)) throw new Error('unknown role: '+role); if(!CLASSES[cls]) throw new Error('unknown class: '+cls); const n=ROLEN[role]++; const id=role==='tank'?(n?'ot':'mt'):role[0]+(n+1); IDOF[name]=id; NAMES[id]=name; COLS[id]=CLASSES[cls][1]; });
 if(ROLEN.tank!==2) throw new Error('the roster needs exactly two tanks');
@@ -508,5 +508,7 @@ const actors=[{id:'boss',model:'boss',h:11}].concat(
   Object.keys(CORP).map(id=>({id,model:'corpse',h:1.4})));
 const raid=Object.fromEntries(ALL.map(id=>[id,(id==='mt'||id==='ot')?'tank':{m:'melee',h:'healer',r:'ranged'}[id[0]]]));
 const roster=ROSTER.map(([name,role,cls])=>({id:IDOF[name],name,role,cls:CLASSES[cls][0],col:CLASSES[cls][1],well:WELL1.includes(name)?1:WELL2.includes(name)?2:0,soak:SOAKERS.includes(name)}));
-return {steps,cards,models,actors,raid,names:NAMES,cols:COLS,roster,buildRoom,choreo,frame,health,energy};
+roster.forEach(p=>{ p.tags=[p.well?'Well group '+p.well:'',p.soak?'Soak':'Stay out'].filter(Boolean);
+  p.jobs=[[p.well?'Soulcoil Well: group '+p.well+' ("Group '+p.well+' go in")':'Soulcoil Well: not in a group, stay out','depths'],['Hungering Pyre: '+(p.soak?'soak the circle, on the corpse pile':'stay out of the circle'),'inter']]; });
+return {steps,cards,models,actors,raid,names:NAMES,cols:COLS,roster,key:'nekzali-me',buildRoom,choreo,frame,health,energy};
 })();

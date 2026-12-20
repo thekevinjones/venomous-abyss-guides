@@ -15,26 +15,29 @@ $('suml').innerHTML=G.steps.slice(1,-1).map(s=>`<li><span class="ic">${ICON(s.ic
 $('scrub').setAttribute('aria-valuemax',Math.round(DUR));
 const rows=[...$('chaps').children], segs=[...$('segs').children];
 /* the roster: pick yourself and your token is marked through the whole walkthrough */
-const cnt=r=>G.roster.filter(p=>p.role===r).length;
+const cnt=r=>G.roster.filter(p=>p.role===r).length, ME_KEY=G.key||'guide-me';
 $('lk').textContent=`${G.roster.length} players: ${cnt('tank')} tanks, ${cnt('healer')} healers, ${cnt('melee')+cnt('ranged')} damage`;
-$('key').innerHTML=['tank','healer','melee','ranged'].map(r=>`<li><i class="gl">${TOKSVG[r]}</i>${r[0].toUpperCase()+r.slice(1)}</li>`).join('')+'<li class="kc">Colour: class</li><li><i class="sq" style="--c:#e9e2cf"></i>Skeleton</li>';
-$('ros').innerHTML=G.roster.map(p=>`<button class="rb" type="button" data-id="${p.id}" aria-pressed="false" title="${p.cls}, ${p.role}"><i style="--c:${p.col};color:${INK(p.col)}">${TOKSVG[p.role]}</i><span></span><small>${[p.well?'Well group '+p.well:'',p.soak?'Soak':'Stay out'].filter(Boolean).join(' · ')}</small></button>`).join('');
+$('key').innerHTML=['tank','healer','melee','ranged'].map(r=>`<li><i class="gl">${TOKSVG[r]}</i>${r[0].toUpperCase()+r.slice(1)}</li>`).join('')+'<li class="kc">Colour: class</li>'+(G.keyExtra!==undefined?G.keyExtra:'<li><i class="sq" style="--c:#e9e2cf"></i>Skeleton</li>');
+$('ros').innerHTML=G.roster.map(p=>`<button class="rb" type="button" data-id="${p.id}" aria-pressed="false" title="${p.cls}, ${p.role}"><i style="--c:${p.col};color:${INK(p.col)}">${TOKSVG[p.role]}</i><span></span><small>${(p.tags||[]).join(' · ')}</small></button>`).join('');
 [...$('ros').children].forEach((b,i)=>b.children[1].textContent=G.roster[i].name);
 const setMe=id=>{ EN.me=EN.me===id?null:id; [...$('ros').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===EN.me));
   for(const k in TOK) TOK[k].el.classList.toggle('me',k===EN.me); const p=G.roster.find(q=>q.id===EN.me);
-  $('rosme').textContent=p?`${p.name}: ${p.well?'well group '+p.well+' ("Group '+p.well+' go in")':'not in a well group'}; Hungering Pyre: ${p.soak?'soak the circle':'stay out of the circle'}.`:'Pick your name to mark your token and see your jobs.';
-  try{ p?localStorage.setItem('nekzali-me',p.name):localStorage.removeItem('nekzali-me'); }catch(e){} };
+  const rm=$('rosme'); rm.textContent=p?'':'Pick your name to mark your token and see your jobs.';
+  if(p){ const h=document.createElement('b'); h.textContent=p.name+', '+p.cls+': your jobs'; rm.appendChild(h); const ul=document.createElement('ul'); rm.appendChild(ul);
+    (p.jobs||[]).forEach(([text,step])=>{ const li=document.createElement('li'), i=G.steps.findIndex(s=>s.id===step); if(i>=0){ const b=document.createElement('button'); b.type='button'; b.className='jb'; b.dataset.i=i; b.textContent=text; li.appendChild(b); } else li.textContent=text; ul.appendChild(li); }); }
+  try{ p?localStorage.setItem(ME_KEY,p.name):localStorage.removeItem(ME_KEY); }catch(e){} };
+$('rosme').addEventListener('click',e=>{ const b=e.target.closest('.jb'); if(b) goStep(+b.dataset.i); });
 $('ros').addEventListener('click',e=>{ const b=e.target.closest('.rb'); if(b) setMe(b.dataset.id); });
 
 G.choreo(); initEngine(G);
-try{ const p=G.roster.find(q=>q.name===localStorage.getItem('nekzali-me')); if(p) setMe(p.id); }catch(e){}
+try{ const p=G.roster.find(q=>q.name===localStorage.getItem(ME_KEY)); if(p) setMe(p.id); }catch(e){}
 
 /* ----- clock ----- */
 let dead=false, off=0, blobUrl=null, pendingBlob=null;
 const audioOk=()=>!dead&&au.readyState>=2&&!au.error;
 /* Load the narration into memory so seeking never depends on the host answering range requests; if a blob source is not allowed, keep the file. */
 const useBlob=()=>{ if(!pendingBlob||playing) return; blobUrl=pendingBlob; pendingBlob=null; au.src=blobUrl; au.load(); };
-try{ fetch('narration.mp3').then(r=>r.ok?r.blob():null).then(b=>{ if(b){ pendingBlob=URL.createObjectURL(b); useBlob(); } }).catch(()=>{}); }catch(e){}
+try{ if(G.audio!==false) fetch('narration.mp3').then(r=>r.ok?r.blob():null).then(b=>{ if(b){ pendingBlob=URL.createObjectURL(b); useBlob(); } }).catch(()=>{}); }catch(e){}
 au.addEventListener('error',()=>{ if(blobUrl&&au.src===blobUrl){ blobUrl=null; au.src='narration.mp3'; au.load(); } });
 function play(){ if(ended){ seek(0); } started=true; ended=false; playing=true; last=performance.now(); $('gate').hidden=true; $('endg').hidden=true; $('sumg').hidden=true;
   if(audioOk()||au.readyState>0){ try{ au.currentTime=T; au.playbackRate=rate; const p=au.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} } else { try{ au.load(); au.play().catch(()=>{}); }catch(e){} }
@@ -93,6 +96,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden&&playing) 
 /* ----- start ----- */
 const fromHash=()=>{ const m=/^#step-(.+)$/.exec(location.hash||''); if(!m) return; const i=G.steps.findIndex(s=>s.id===m[1]); if(i>0&&Math.abs(TIM[i].t0-T)>.5&&stepAt(T)!==i){ T=TIM[i].t0+.01; try{ if(au.readyState>0) au.currentTime=T; }catch(e){} } };
 fromHash(); window.addEventListener('hashchange',fromHash);
+if(G.audio===false) document.querySelector('.vol').hidden=true;
 ui(); requestAnimationFrame(()=>{ stage.classList.add('ready'); requestAnimationFrame(tick); });
 window.__guide={seek,play,pause,get t(){return T;}};
 })();

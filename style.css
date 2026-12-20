@@ -236,3 +236,10 @@ a{color:inherit;text-underline-offset:3px}
 .rb i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--c);border:1px solid var(--ink);box-shadow:0 0 0 1px rgba(255,255,255,.25);flex:none}
 .rb i svg{width:11px;height:11px;display:block}
 .rb small{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}
+.rosme b{display:block;color:var(--text);font-weight:600}
+.rosme ul{margin:4px 0 0;padding:0 0 0 16px}
+.rosme li{padding:1px 0}
+.jb{padding:0;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.jb:hover{color:var(--text);text-decoration-color:var(--acc)}
+.bar p a{margin-left:12px;color:var(--muted);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.bar p a:hover{color:var(--text)}

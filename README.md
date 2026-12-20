@@ -16,3 +16,10 @@ A fan-made guide. World of Warcraft is a trademark of Blizzard Entertainment, In
 ## The roster
 
 The raid's names, roles and assignments live at the top of `guide.js`: `ROSTER` (name, role and class), `WELL1` / `WELL2` (the two Soulcoil Well groups) and `SOAKERS` (who stands in the Hungering Pyre circle). Edit those lists and every token, position, label and the side panel follow.
+
+## Ula'tek
+
+A second guide on the same engine lives in `ulatek/` (served at `/ulatek/`). It has its own
+`guide.js` (room, roster, the raid note's assignments, choreography) and `timings.js` (the script,
+with step lengths computed from reading speed, since it has captions and no narration). It reuses
+`engine.js`, `ui.js`, `style.css` and `vendor/` from the root.
