@@ -19,14 +19,42 @@ const GUIDE=(()=>{
 const T=s=>`<span class="t">${s}</span>`;
 const BP=[0,36];                    // where she is tanked
 const FRONT=[-7,36.5], SIDE=[-3,43.5];   // the tank on her; the other tank, out of her front
-const MEL=['m1','m2','m3','m4','m5','m6'], HEAL=['h1','h2','h3','h4'], RNG=['r1','r2','r3','r4','r5','r6','r7','r8'];
+/* ---------------- the raid: names, roles and assignments, from the raidplan ----------------
+   One row per player: [name, role]. role is 'tank', 'healer', 'melee' or 'ranged' (exactly two tanks).
+   The raidplan lists names only, so the ROLES BELOW ARE A BEST GUESS: correct them here and every
+   token, position and label follows. The three assignment lists use the same names. */
+const ROSTER=[
+  ['Kenkèn','tank'], ['Shieldchuker','tank'],
+  ['Greezie','healer'], ['Churdles','healer'], ['Badowlands','healer'], ['Kagenawa','healer'],
+  ['Renbunga','melee'], ['Disarmonia','melee'], ['Vandar','melee'], ['Ashe','melee'], ['Lucali','melee'], ['Rumpers','melee'],
+  ['Feyarah','ranged'], ['Lilwoyer','ranged'], ['Ayayablast','ranged'], ['Boomshkala…','ranged'],
+  ['Lilpapsmeår','ranged'], ['Softtcore','ranged'], ['Darkovia','ranged'], ['Drizzsmurfin','ranged']
+];
+const WELL1=['Renbunga','Disarmonia','Vandar','Greezie','Feyarah'];              // Realm Group 1: "Group 1 go in"
+const WELL2=['Churdles','Lilwoyer','Ashe','Ayayablast','Rumpers'];               // Realm Group 2: "Group 2 go in"
+const SOAKERS=['Kenkèn','Shieldchuker','Churdles','Disarmonia','Renbunga','Lilwoyer','Lucali','Rumpers','Boomshkala…','Feyarah'];   // Hungering Pyre: in the circle. Everyone else stays out.
+const ROLEN={tank:0,healer:0,melee:0,ranged:0}, IDOF={}, NAMES={};
+ROSTER.forEach(([name,role])=>{ if(!(role in ROLEN)) throw new Error('unknown role: '+role); const n=ROLEN[role]++; const id=role==='tank'?(n?'ot':'mt'):role[0]+(n+1); IDOF[name]=id; NAMES[id]=name; });
+if(ROLEN.tank!==2) throw new Error('the roster needs exactly two tanks');
+const ids=names=>names.map(n=>{ if(!IDOF[n]) throw new Error('not in the roster: '+n); return IDOF[n]; });
+const seq=(c,n)=>Array.from({length:n},(_,i)=>c+(i+1));
+const MEL=seq('m',ROLEN.melee), HEAL=seq('h',ROLEN.healer), RNG=seq('r',ROLEN.ranged);
 const ALL=['mt','ot'].concat(MEL,HEAL,RNG);
-const BASE={mt:FRONT, ot:SIDE, h1:[14,30], h2:[20,38], h3:[15,44], h4:[27,31],
-  r1:[11,36], r2:[17,34], r3:[22,28], r4:[22,38], r5:[29,33], r6:[13,43], r7:[32,27], r8:[10,25]};
-[-55,-33,-11,11,33,55].forEach((a,i)=>BASE['m'+(i+1)]=add(BP,pol(a,6.5)));      // melee round her back, east of her
+const X=s=>{ const a={m:MEL,h:HEAL,r:RNG}[s[0]]; return a[(+s.slice(1)-1)%a.length]; };      // the player standing in a numbered spot
+const HSPOT=[[14,30],[20,38],[15,44],[27,31],[24,44],[33,38]];
+const RSPOT=[[11,36],[17,34],[22,28],[22,38],[29,33],[13,43],[32,27],[10,25],[26,24],[19,24],[35,33],[30,42]];
+const BASE={mt:FRONT, ot:SIDE};
+HEAL.forEach((id,i)=>BASE[id]=HSPOT[i%HSPOT.length]); RNG.forEach((id,i)=>BASE[id]=RSPOT[i%RSPOT.length]);
+MEL.forEach((id,i)=>BASE[id]=add(BP,pol(MEL.length>1?-55+110*i/(MEL.length-1):0,6.5)));      // melee round her back, east of her
 const ENTRY=Object.fromEntries(ALL.map((id,i)=>[id,[-7+(i%5)*3.4, 45+Math.floor(i/5)*2.6]]));
 const COFF=[150,165,180,195,210,-30,-15,0,15,30];                                 // coffin bearings: five west, five east
-const TA=['r1','r2','m5','h3'], TB=['r6','r7','m6','h1'];                         // the two well teams
+const TA=ids(WELL1), TB=ids(WELL2);                                               // the two well groups
+const SK=ids(SOAKERS), NOSK=ALL.filter(id=>!SK.includes(id));                     // Hungering Pyre: who soaks, who stays out
+const NSR=NOSK.filter(id=>id[0]==='r'), NSB=NSR.concat(NOSK.filter(id=>id[0]==='h'));
+const SF=NSB.slice(0,2), BEAMER=NSR.length>2?NSR[NSR.length-1]:NSB[NSB.length-1]; // two who carry a Slithering Flame; one who steps out of the beam
+const GRIP=[X('r4')].concat(RNG,HEAL).find(id=>!TA.includes(id)&&!TB.includes(id));
+const OUTN=ROSTER.map(r=>r[0]).filter(n=>!SOAKERS.includes(n));
+const TANKN=[NAMES.mt,NAMES.ot];
 const PUD=[38,47,56,65].map(a=>pol(a,51));                                        // where the Essence Rend puddles are placed
 const PC=[-32,0];                                                                 // the corpse pile
 const CORP={c1:[-33,-7], c2:[-31,0], c3:[-33,7], c4:[-27,-3], c5:[-37,2], c6:[-14,-16], c7:[-44,14], c8:[18,-14]};
@@ -120,7 +148,7 @@ const steps=[
  {id:'intro', t:"Nek'zali the Soulcoiler", sub:'The Venomous Abyss, boss 1, Mythic', icon:'boss', short:'Nothing reaches the well', c:'#7fe0b4',
   li:[`One rule: <b>nothing reaches the well</b>`, `A skeleton in the well: ${T('+5')} energy. Soulcoil Ignition: ${T('+25')}`, `${T('100')} energy is the enrage: a wipe`, `Two phases; the intermission starts at ${T('50%')}`, `Mythic adds <b>Grasping Depths</b> and makes burning corpses mandatory`]},
  {id:'pos', t:'Positions', sub:'At the entrance, facing away', icon:'pos', short:'At the entrance, everyone behind her', c:'#66b3ff',
-  li:[`Well in the middle, coffins on both side walls`, `Tank her at the <b>entrance</b>, facing away from the raid`, `Two tanks, taking turns`, `Melee close behind her; ranged and healers loosely spread further back`, `<b>Nobody</b> in front of her`]},
+  li:[`Well in the middle, coffins on both side walls`, `Tank her at the <b>entrance</b>, facing away from the raid`, `Two tanks, taking turns: <b>${TANKN[0]}</b> and <b>${TANKN[1]}</b>`, `Melee close behind her; ranged and healers loosely spread further back`, `<b>Nobody</b> in front of her`]},
  {id:'strikes', t:'Hollowing Strikes', sub:'The tank swap', icon:'strikes', short:'Swap tanks at 6 to 8 stacks', c:'#ff8a7a',
   li:[`Each melee hit: a stacking damage over time effect on the tank`, `Each stack: ${T('5%')} less healing received`, `<span class="my">Tanks</span>Swap at ${T('30 to 40%')} less healing: ${T('6 to 8')} stacks`, `<span class="my">Healers</span>The tank on her is getting ${T('30 to 40%')} less from you by the swap`, `Phase two: Mythic Trap lists ${T('15%')} a stack, so swap by the same ${T('30 to 40%')}`]},
  {id:'barrage', t:'Possession Barrage', sub:'On her current tank', icon:'barrage', short:'Tank runs out 30 yards; lane empty', c:'#9db8ff',
@@ -132,9 +160,9 @@ const steps=[
  {id:'ignition', t:'Soulcoil Ignition', sub:'Four Rites in a row', icon:'ignition', short:'Healing cooldown; no Ritual Burn stacks', c:'#ffb366',
   li:[`She teleports to the well and channels ${T('4 s')}`, `A Soulcoil Rite every second: four Rites, ${T('+25')} energy`, `<span class="my">Healers</span>A raid cooldown on every Ignition`, `<b>Anguished Echoes</b>: small circles, step out or get knocked away`, `Go in with <b>no Ritual Burn</b> stacks: with stacks, it is a wipe`]},
  {id:'depths', t:'Grasping Depths', sub:'Mythic only: the Drowned Echo', icon:'depths', short:'A well team kills the Drowned Echo', c:'#6fd6e8',
-  li:[`A <b>Drowned Echo</b> wakes in the well and drags the raid toward the middle`, `<b>Immortal Coil</b>: raid damage every second until it dies`, `Two teams of ${T('3')} damage dealers and ${T('1')} healer, alternating`, `In the well: avoid the <b>Swirling Spirits</b>, kill the Echo`, `<b>Interrupt Soulcoiler's Curse</b>, every cast`, `Leaving gives <b>Soul Exhaustion</b> (${T('300%')} more damage from the well): do not go back in`, `Ignored, it grips a player in and kills them: another Rite`, `Twice in phase one, twice in the intermission, twice in phase two`]},
+  li:[`A <b>Drowned Echo</b> wakes in the well and drags the raid toward the middle`, `<b>Immortal Coil</b>: raid damage every second until it dies`, `<span class="my">Group 1</span>${WELL1.join(', ')}`, `<span class="my">Group 2</span>${WELL2.join(', ')}`, `Five dive each time. The groups alternate: nobody dives twice in a row`, `In the well: avoid the <b>Swirling Spirits</b>, kill the Echo`, `<b>Interrupt Soulcoiler's Curse</b>, every cast`, `Leaving gives <b>Soul Exhaustion</b> (${T('300%')} more damage from the well): do not go back in`, `Ignored, it grips a player in and kills them: another Rite`, `Twice in phase one, twice in the intermission, twice in phase two`]},
  {id:'inter', t:'Ritual of Awakening', sub:'The intermission, at 50%', icon:'inter', short:'Burn the corpses, kill both Echoes', c:'#ffd75e',
-  li:[`At ${T('50%')} she retreats into the well, immune`, `Kill both <b>Echoes of Jawae</b> to end it`, `<b>Soul Transfer</b>: a ${T('15 s')} beam, then a blast. Be out of it`, `Corpses get up again, stronger, with a pulsing aura: more than one at a time kills the raid`, `<span class="my">Tanks, melee</span>Soak <b>Hungering Pyre</b> on the corpse pile: it burns them`, `<span class="my">Everyone else</span><b>Slithering Flame</b>: stand on a leftover corpse; it explodes and burns everything within ${T('4 yards')}`, `Grasping Depths comes twice here too`]},
+  li:[`At ${T('50%')} she retreats into the well, immune`, `Kill both <b>Echoes of Jawae</b> to end it`, `<b>Soul Transfer</b>: a ${T('15 s')} beam, then a blast. Be out of it`, `Corpses get up again, stronger, with a pulsing aura: more than one at a time kills the raid`, `<span class="my">Soak</span><b>Hungering Pyre</b>, in the circle on the corpse pile, the same split for every Pyre: ${SOAKERS.join(', ')}`, `<span class="my">Stay out</span>${OUTN.join(', ')}`, `Stayed out: <b>Slithering Flame</b>. Stand on a leftover corpse; it explodes and burns everything within ${T('4 yards')}`, `Grasping Depths comes twice here too`]},
  {id:'p2', t:'Uncoiling', sub:'Phase two: the race', icon:'p2', short:'Bloodlust; stop casting for Invoke', c:'#ff6b5e',
   li:[`<b>Bloodlust</b> as she comes back`, `Raid damage every second until the end`, `Everything from phase one continues, with two more Drowned Echoes`, `<b>Invoke</b>: a Rite, and every puddle moves around the well. Step aside`, `Mythic: Invoke interrupts every cast and silences those players ${T('3 s')}`, `<span class="my">Casters, healers</span><b>Stop casting</b> just before it finishes`, `Kill her before ${T('100')} energy`]},
  {id:'recap', t:'Fight summary', sub:'Summary', icon:'recap', short:'The whole fight in eight lines', c:'#7fe0b4',
@@ -154,6 +182,8 @@ const cards={
   heal:{type:'meter', title:'Healing the tank receives', max:100, color:'#66ffb2', marks:[[70,'swap by here']],
     value:t=>100-5*stacks(t), label:(t,v)=>Math.round(v)+'%'},
   echoes:{type:'list', title:'Drowned Echoes', rows:[['Phase one','2',WD('depths','twice in phase one')],['Intermission','2',WD('depths','twice in the intermission')],['Phase two','2',WD('depths','twice in phase two')]]},
+  well:{type:'list', cls:'stack', title:'Soulcoil Well groups', rows:[['<i style="color:#7db8ff">Group 1 go in</i>',WELL1.join(', '),P('depths',3)+.3],['<i style="color:#ffb066">Group 2 go in</i>',WELL2.join(', '),P('depths',3)+.9]]},
+  soak:{type:'list', cls:'stack', title:'Hungering Pyre', rows:[['<i style="color:#8fe3a8">Soak the circle</i>',SOAKERS.join(', '),P('inter',5)],['<i style="color:#ff9a90">Stay out of the circle</i>',OUTN.join(', '),P('inter',5)+.6]]},
   p2:{type:'list', title:'Still happening', rows:[['Skeletons','to the well',WD('p2','skeletons')],['Essence Rend','to the edge',WD('p2','Essence Rend')],['Possession Barrage','tank runs out',WD('p2','Barrage')],['Tank swaps','at 30 to 40%',WD('p2','tank swaps')],['Drowned Echo','two more',WD('p2','two more')]]}
 };
 
@@ -211,9 +241,9 @@ function choreo(){
   lab(s1+.5,P('pos',0)+2,'The Soulcoil Well',[0,0],0,-40,'#aef5d6');
   lab(WD('pos','coffins'),P('pos',1)-.2,'Coffins',pol(180,47),0,-30,'#e9e2cf'); lab(WD('pos','coffins'),P('pos',1)-.2,'Coffins',pol(0,47),0,-30,'#e9e2cf');
   lab(PULL+.3,P('pos',2)-.1,'To the entrance, facing away','boss',0,-8,'#b9d8ff');
-  lab(P('pos',2),BEH,'Two tanks, taking turns','ot',0,34,'#b9d8ff');
-  lab(BEH+.4,WD('pos','ranged and healers'),'Melee: close behind her',BASE.m4,40,-30,'#ffcf9a');
-  lab(WD('pos','ranged and healers'),P('pos',4)-.1,'Ranged and healers: loosely spread',BASE.r4,30,34,'#dcc8ff');
+  lab(P('pos',2),BEH,'Two tanks, taking turns','ot',0,46,'#b9d8ff'); names(['mt','ot'],PULL,E('barrage'));
+  lab(BEH+.4,WD('pos','ranged and healers'),'Melee: close behind her',BASE[X('m4')],40,-30,'#ffcf9a');
+  lab(WD('pos','ranged and healers'),P('pos',4)-.1,'Ranged and healers: loosely spread',BASE[X('r4')],30,34,'#dcc8ff');
   lab(P('pos',4),E('pos')-.2,'Nobody in front of her',[-20,36],0,-26,'#ff9a90');
   draw(t=>{ const w=env(t,s1+.4,P('pos',0)+2.2,.4,.4); if(w>0) ring([0,0],10.5,'#7fe0b4',w*.9,{w:.45,glow:1});
     const c=env(t,WD('pos','coffins')-.1,P('pos',1)-.2,.3,.3); if(c>0) COFF.forEach(a=>ring(pol(a,49),3.4,'#e9e2cf',c*.8,{w:.3,dash:.9,sp:.4}));
@@ -242,8 +272,8 @@ function choreo(){
   cam(s3-.3,2.4,-6,92,46,-8,33); cam(C0-.3,2.2,-4,100,48,-14,32);
   const volley=(t0,t1,far)=>{ for(let k=0;k<4;k++){ const a=t1-.9+k*.22; proj(a,a+(far?.75:.4),'boss','ot',{r:.9,col:'#b9cdff',y:2.4}); burst(a+(far?.75:.4),far?OUT:FRONT,'#9db8ff',far?5:9); }
     channel(t0,t1,'Possession Barrage','barrage',{col:'#9db8ff',secs:0}); CAST.push([t0,t1]); };
-  volley(B0,B1,false); allHit(B1+.1,'#9db8ff',1.2); shake(B1,.45,.7); ['h2','r3','m4','r6','r8'].forEach((id,j)=>flt(B1+.15+j*.06,id,'Heavy','r'));
-  volley(C0,C1,true); mv('ot',C0+.3,C1-.5,OUT,[[-22,35]]); allHit(C1+.1,'#9db8ff',.4); ['h2','r3','m4'].forEach((id,j)=>flt(C1+.15+j*.06,id,'Light','g'));
+  volley(B0,B1,false); allHit(B1+.1,'#9db8ff',1.2); shake(B1,.45,.7); ['h2','r3','m4','r6','r8'].map(X).forEach((id,j)=>flt(B1+.15+j*.06,id,'Heavy','r'));
+  volley(C0,C1,true); mv('ot',C0+.3,C1-.5,OUT,[[-22,35]]); allHit(C1+.1,'#9db8ff',.4); ['h2','r3','m4'].map(X).forEach((id,j)=>flt(C1+.15+j*.06,id,'Light','g'));
   mv('ot',E('barrage')-1.7,E('barrage')-.1,FRONT,[[-22,35]]);
   lab(B0+.3,B1,'Four spirits, at her tank','ot',-20,-36,'#c9d6ff');
   lab(B1+.2,P('barrage',2),'Explodes on the first player touched: the whole raid is hit',[-7,36.5],0,-60,'#ffb3a8');
@@ -262,47 +292,47 @@ function choreo(){
   [1,2,3].forEach(i=>GLOW.push([i,P('amani',0)+.5,UP+1.2]));
   ['sk1','sk2','sk3'].forEach((id,i)=>{ const from=pol(165+i*15,49); mv(id,UP-.5,UP-.4,from); show(id,UP,1); mv(id,UP+.3,BRK+.2,D[id],[],{lin:1}); show(id,KILL,0); show('c'+(i+1),KILL,.95); burst(KILL,D[id],'#e9e2cf',4); flt(BRK+i*.1,id,'Shield broken','y'); });
   for(let tt=P('amani',3)+.3;tt<KILL;tt+=.5) ['sk1','sk2','sk3'].forEach((id,i)=>hit(tt+i*.1,id,'#c58cff',.5));
-  blights.push(KILL); allHit(KILL+.2,'#9fd86b',.8); ['h3','r2','m3'].forEach((id,j)=>flt(KILL+.3+j*.07,id,'Corpse Blight','g'));
+  blights.push(KILL); allHit(KILL+.2,'#9fd86b',.8); ['h3','r2','m3'].map(X).forEach((id,j)=>flt(KILL+.3+j*.07,id,'Corpse Blight','g'));
   const E4=P('amani',3)+.4; GLOW.push([7,E4-2,E4+1]); mv('sk4',E4-.5,E4-.4,pol(0,49)); show('sk4',E4,1); mv('sk4',E4+.3,RITE,[8.5,0],[],{lin:1}); show('sk4',RITE,0);
   riteWaves.push(RITE); rite(RITE,false); flt(RITE+.15,[0,0],'+5 energy','y');
-  ['mt','h2','r5','m1','r8'].forEach(id=>badge(id,RITE+.5,E('amani')+.2,()=>'1'));
+  ['mt',X('h2'),X('r5'),X('m1'),X('r8')].forEach(id=>badge(id,RITE+.5,E('amani')+.2,()=>'1'));
   lab(P('amani',0)+.6,UP+.3,'Coffins glow',pol(180,47),20,-40,'#aef5d6');
   lab(UP+.6,P('amani',1),'They walk to the well','sk2',0,-8,'#e9e2cf');
   lab(P('amani',1)+.2,P('amani',2),'Gravebound Advance: a quarter of its health','sk2',0,-8,'#9db8ff');
   lab(WD('amani','only magic'),P('amani',2),'Only magic damage breaks it','sk3',20,44,'#dcc8ff');
   lab(P('amani',2),P('amani',3),'Cannot die, cannot be stopped','sk2',0,-8,'#ff9a90');
-  lab(P('amani',3)+.2,BRK,'Casters: strip the shields',BASE.r8,-20,-36,'#dcc8ff');
+  lab(P('amani',3)+.2,BRK,'Casters: strip the shields',BASE[X('r8')],-20,-36,'#dcc8ff');
   lab(BRK+.3,KILL,'Now everyone kills them','sk2',0,-8,'#ffe1a6');
   lab(KILL+.3,P('amani',5)-.2,'Corpse Blight: raid damage, 15 s',PC,10,-46,'#c9ec9f');
   lab(P('amani',5),RITE,'One is left alone','sk4',0,-8,'#ff9a90');
   lab(RITE+.3,WD('amani','Ritual Burn'),'Soulcoil Rite: 5 energy, raid damage',[0,0],0,-50,'#d8c2ff');
-  lab(WD('amani','Ritual Burn'),P('amani',6)-.1,'Ritual Burn: the next Rite hits 15% harder, for 60 s',BASE.h2,-10,-40,'#ffb3a8');
+  lab(WD('amani','Ritual Burn'),P('amani',6)-.1,'Ritual Burn: the next Rite hits 15% harder, for 60 s',BASE[X('h2')],-10,-40,'#ffb3a8');
   lab(P('amani',6)+.4,E('amani')-.3,'Corpses: close together, away from the well',PC,10,-50,'#ffd9a6');
   draw(t=>{ ['sk1','sk2','sk3'].forEach(id=>{ const a=env(t,UP,BRK,.3,.15); if(a>0){ const p=posOf(id,t); ring(p,2.3,'#9db8ff',a,{w:.4,glow:.8,fill:.14}); } });
     const u=t-BRK; if(u>=0&&u<.6) ['sk1','sk2','sk3'].forEach(id=>wave(posOf(id,t),2.3+u*7,.4,'#9db8ff',(1-u/.6)*.9));
     const a4=env(t,E4,RITE,.3,.1); if(a4>0) ring(posOf('sk4',t),2.3,'#9db8ff',a4,{w:.4,glow:.8,fill:.14});
-    const st=env(t,P('amani',3)+.2,KILL,.3,.2); if(st>0) ['r8','r1','r2','r3','h1','r4'].forEach((id,i)=>{ const p=posOf(id,t), q=posOf(['sk1','sk2','sk3'][i%3],t); arrow(toward(p,q,1.6),toward(q,p,2.6),t<BRK?'#c58cff':'#ffe1a6',st*.75,{w:.22,dash:1,head:1,sp:1.6}); });
+    const st=env(t,P('amani',3)+.2,KILL,.3,.2); if(st>0) ['r8','r1','r2','r3','h1','r4'].map(X).forEach((id,i)=>{ const p=posOf(id,t), q=posOf(['sk1','sk2','sk3'][i%3],t); arrow(toward(p,q,1.6),toward(q,p,2.6),t<BRK?'#c58cff':'#ffe1a6',st*.75,{w:.22,dash:1,head:1,sp:1.6}); });
     const w4=env(t,P('amani',5)-.2,RITE,.3,.1); if(w4>0) arrow(toward(posOf('sk4',t),[0,0],3),[9.5,0],'#ff655a',w4,{w:.4,dash:1,head:1.6});
     const cc=env(t,P('amani',6),E('amani')-.2,.4,.4); if(cc>0){ ring(PC,9,'#ff9a4d',cc,{w:.35,dash:1.2,sp:.4,fill:.07}); arrow([-21,0],[-10.5,0],'#ffd9a6',cc*.8,{w:.3,dash:.9,head:1.2}); } });
 
   /* ---------------- 6. Essence Rend ---------------- */
   // Four are pulled in and thrown out; they run to the south-east edge, the debuff is dispelled there, and four puddles stay.
-  const s5=S('rend'), RT=['r3','h4','r5','m2'], PL=P('rend',0)+.9, KN=WD('rend','knocks'), RUN=P('rend',1)-.1, DSP=WD('rend','a Latent Cultist')-.3; rw('rend',s5+.15);
+  const s5=S('rend'), RT=['r3','h4','r5','m2'].map(X), PL=P('rend',0)+.9, KN=WD('rend','knocks'), RUN=P('rend',1)-.1, DSP=WD('rend','a Latent Cultist')-.3; rw('rend',s5+.15);
   cam(s5-.3,2.4,-10,96,46,12,26); cam(RUN-.2,2.4,-18,92,44,22,32); cam(P('rend',4)-.3,2.4,-10,110,50,14,26);
   channel(PL,KN,'Essence Rend','rend',{col:'#c58cff',secs:5}); CAST.push([PL,KN]);
   RT.forEach((id,i)=>{ const b=BASE[id], inn=toward(b,[0,0],8), out=toward(b,[0,0],-5); mv(id,PL,KN-.1,inn,[],{lin:1}); mv(id,KN,KN+.45,out); hit(KN,id,'#c58cff',1.2); flt(KN+.05+i*.05,id,'Knocked away','r');
     mv(id,RUN+i*.08,RUN+2.4+i*.08,PUD[i]); burst(DSP+i*.12,PUD[i],'#c58cff',6); hit(DSP+i*.12,id,'#8fe3a8',1); mv(id,P('rend',2)+2.4+i*.1,P('rend',2)+4.6+i*.1,b); });
-  pudT=DSP; shake(DSP,.2,.4);
-  lab(PL+.2,KN,'Pulled toward the middle, 5 s','r3',0,-36,'#dcc8ff');
-  lab(P('rend',1)+.2,DSP,'A 15 s debuff: healers can dispel it','h4',0,-36,'#dcc8ff');
+  pudT=DSP; shake(DSP,.2,.4); names(RT,PL,P('rend',2)+4);
+  lab(PL+.2,KN,'Pulled toward the middle, 5 s',RT[0],0,-36,'#dcc8ff');
+  lab(P('rend',1)+.2,DSP,'A 15 s debuff: healers can dispel it',RT[1],0,-36,'#dcc8ff');
   lab(DSP+.2,P('rend',3)-.1,'Latent Cultist: explodes for 6 yards, leaves a puddle',PUD[1],-30,-46,'#d8c2ff');
   lab(P('rend',3),P('rend',4)-.1,'Marked: run to the edge. Healers: dispel them there',[22,33],0,-70,'#ffe1a6');
   lab(P('rend',4),E('rend')-.3,'They all move in phase two: place them on purpose',PUD[2],-40,-50,'#d8c2ff');
   draw(t=>{ const m=env(t,P('rend',0)+.3,DSP,.3,.15); if(m>0) RT.forEach(id=>{ const p=posOf(id,t); ring(p,2.2,'#c58cff',m,{w:.36,glow:1,fill:.16}); });
     const pu=env(t,PL,KN,.2,.1); if(pu>0) RT.forEach(id=>{ const p=posOf(id,t); arrow(p,toward(p,[0,0],5),'#c58cff',pu*.8,{w:.3,head:1.2,dash:.7}); });
     const e=env(t,P('rend',3)-.1,P('rend',4),.3,.3); if(e>0){ RT.forEach((id,i)=>arrow(toward(BASE[id],PUD[i],2),toward(PUD[i],BASE[id],4.5),'#ffe1a6',e*.9,{w:.34,dash:1,head:1.5,prog:clamp((t-P('rend',3)+.1)/.7)}));
-      ['h1','h2'].forEach(id=>ring(posOf(id,t),2.1,'#78dca2',e*(.7+.3*Math.sin(t*6)),{w:.34,glow:1})); }
-    const d=env(t,DSP-.5,DSP+.4,.2,.3); if(d>0) RT.forEach((id,i)=>arrow(toward(posOf('h2',t),PUD[i],1.6),toward(PUD[i],posOf('h2',t),2),'#78dca2',d*.8,{w:.24,dash:.8,head:1}));
+      ['h1','h2'].map(X).forEach(id=>ring(posOf(id,t),2.1,'#78dca2',e*(.7+.3*Math.sin(t*6)),{w:.34,glow:1})); }
+    const d=env(t,DSP-.5,DSP+.4,.2,.3); if(d>0) RT.forEach((id,i)=>arrow(toward(posOf(X('h2'),t),PUD[i],1.6),toward(PUD[i],posOf(X('h2'),t),2),'#78dca2',d*.8,{w:.24,dash:.8,head:1}));
     const ed=env(t,RUN,P('rend',3),.4,.4); if(ed>0) ring([0,0],53.5,'#c58cff',ed*.5,{w:.5,dash:2,sp:.1}); });
 
   /* ---------------- 7. Soulcoil Ignition ---------------- */
@@ -313,7 +343,7 @@ function choreo(){
   show('boss',TP,0); mv('boss',TP+.4,TP+.45,[0,0]); face('boss',TP+.45,90); show('boss',TP+.5,1);
   channel(IG0,IG1,'Soulcoil Ignition','ignition',{col:'#ffb366',secs:4}); CAST.push([IG0,IG1]);
   [0,1,2,3].forEach(i=>{ const tt=lerp(IG0,IG1,(i+1)/4)-.2; riteWaves.push(tt); rite(tt,true); flt(tt+.1,[0,0],'Rite '+(i+1),'y'); });
-  ['r2','h3','h4','m5'].forEach((id,i)=>{ const b=BASE[id], sp=[[18,35],[13,42],[26,31],[4,41]][i]; mv(id,AE-.6,AE-.1,sp); mv(id,AE+.9+i*.1,AE+1.6+i*.1,toward(sp,BP,i===3?-5.5:5.5)); mv(id,AEL+.8,AEL+1.8,b); });
+  ['r2','h3','h4','m5'].map(X).forEach((id,i)=>{ const b=BASE[id], sp=[[18,35],[13,42],[26,31],[4,41]][i]; mv(id,AE-.6,AE-.1,sp); mv(id,AE+.9+i*.1,AE+1.6+i*.1,toward(sp,BP,i===3?-5.5:5.5)); mv(id,AEL+.8,AEL+1.8,b); });
   AEP.forEach((p,i)=>burst(AEL+i*.07,p,'#ffb366',4));
   show('boss',BACK,0); mv('boss',BACK+.4,BACK+.45,BP); face('boss',BACK+.45,'ot'); show('boss',BACK+.5,1);
   lab(TP+.6,IG0+.6,'She teleports to the well','boss',0,-8,'#ffcf9a');
@@ -328,7 +358,8 @@ function choreo(){
 
   /* ---------------- 8. Grasping Depths ---------------- */
   const s7=S('depths'), D0=P('depths',1), IN4=P('depths',4)-.2, CU0=P('depths',5)-.1, CU1=PE('depths',5)-1, INT=WD('depths','if that cast')-.4, DK=P('depths',6)-.5, LV=P('depths',6); rw('depths',s7+.15);
-  const INP={r1:[-4.6,1.5], r2:[4.6,2.2], m5:[0,-4.4], h3:[1.4,5.4]};
+  const INP=Object.fromEntries(TA.map((id,k)=>[id,pol(90+k*360/TA.length,5)]));
+  names(TA.concat(TB),P('depths',3),E('depths')); card('well',P('depths',3)-.1,CU0);
   cam(s7-.3,2.6,0,140,54,2,12); cam(P('depths',3)-.3,2.4,-6,110,48,6,22); cam(IN4-.1,2.6,-10,64,44,0,3); cam(LV+.2,2.4,-6,96,46,4,14); cam(P('depths',8)-.3,2.4,0,130,52,2,12);
   show('de',D0,.9); face('de',D0,90);
   ALL.forEach((id,k)=>{ const b=id==='ot'?FRONT:id==='mt'?SIDE:BASE[id]; mv(id,D0+1.2+k*.02,D0+3.4+k*.02,toward(b,[0,0],5),[],{lin:1}); mv(id,P('depths',2)-.4+k*.02,P('depths',2)+1+k*.02,b); });
@@ -341,13 +372,13 @@ function choreo(){
   lab(D0+2.2,WD('depths','Immortal Coil'),'It drags the whole raid in',[12,22],0,-30,'#9fe7f3');
   lab(WD('depths','Immortal Coil'),P('depths',2),'Immortal Coil: raid damage every second',[12,22],0,-30,'#9fe7f3');
   lab(P('depths',2),P('depths',3)-.1,'While it lives, the well can be entered',[0,0],0,60,'#aef5d6');
-  lab(P('depths',3)+.4,IN4+.6,'Team A',BASE.r1,-34,-30,'#7db8ff'); lab(P('depths',3)+.9,IN4+.6,'Team B',BASE.r7,10,-34,'#ffb066');
-  lab(WD('depths','alternate'),IN4,'3 damage dealers and 1 healer each, alternating',[17,36],0,70,'#ffe1a6');
+  
+  lab(WD('depths','alternate'),IN4,'Five each, alternating: nobody dives twice in a row',[17,36],0,70,'#ffe1a6');
   lab(IN4+1.6,CU0,'Avoid the Swirling Spirits',[0,0],0,72,'#d6fbff');
   lab(CU0+.2,INT+.2,"Interrupt Soulcoiler's Curse, every time",'de',0,-8,'#ffe1a6');
   lab(LV+.6,P('depths',7)-.1,'Soul Exhaustion: do not go back in',[8,14],40,-30,'#ff9a90');
   lab(P('depths',7),P('depths',8)-.1,'Ignored: it grips a player in and kills them',[0,0],0,-50,'#ff9a90');
-  lab(P('depths',8)+.6,E('depths')-.3,'Team B takes the next one',BASE.r7,10,-34,'#ffb066');
+  lab(P('depths',8)+.6,E('depths')-.3,'Group 2 takes the next one',[17,36],0,70,'#ffb066');
   card('echoes',P('depths',8)-.1,E('depths')-.2);
   draw(t=>{ const al=env(t,D0,DK,.4,.3);
     if(al>0){ ring([0,0],9.6,'#6fd6e8',al,{w:.5,dash:1.4,sp:.6,glow:.6});
@@ -357,58 +388,65 @@ function choreo(){
     const tb=Math.max(env(t,P('depths',3)+.6,IN4+.6,.3,.3),env(t,P('depths',8)+.4,E('depths')-.2,.3,.3)); if(tb>0) TB.forEach(id=>ring(posOf(id,t),2,'#ff9a3d',tb,{w:.4,glow:1}));
     const go=env(t,IN4-.2,IN4+2,.3,.3); if(go>0) arrow([10,26],[3,10.5],'#4d9bff',go,{w:.6,head:2.2,prog:clamp((t-IN4+.2)/1)});
     const sx=env(t,LV+.4,E('depths')-.3,.3,.3); if(sx>0) TA.forEach(id=>ring(posOf(id,t),1.9,'#ff4d4d',sx*(.6+.3*Math.sin(t*5)),{w:.3,dash:.6,sp:.8}));
-    const gr=env(t,P('depths',7),P('depths',8)-.1,.3,.3); if(gr>0){ arrow(BASE.r4,[5.5,7],'#ff4d4d',gr*.9,{w:.4,dash:1,head:1.8,prog:clamp((t-P('depths',7))/1)}); ring(BASE.r4,2.1,'#ff4d4d',gr*(.6+.4*Math.sin(t*8)),{w:.4,glow:1}); } });
+    const gr=env(t,P('depths',7),P('depths',8)-.1,.3,.3); if(gr>0){ arrow(BASE[GRIP],[5.5,7],'#ff4d4d',gr*.9,{w:.4,dash:1,head:1.8,prog:clamp((t-P('depths',7))/1)}); ring(BASE[GRIP],2.1,'#ff4d4d',gr*(.6+.4*Math.sin(t*8)),{w:.4,glow:1}); } });
 
   /* ---------------- 9. Intermission: Ritual of Awakening ---------------- */
   const s8=S('inter'), I0=P('inter',0), EC=P('inter',1), ST0=P('inter',2), ST1=PE('inter',2)+.2, RZ=WD('inter','gets up'), PY0=P('inter',5), SOAK=PE('inter',6)+.3, FL0=P('inter',7), CREM=WD('inter','explodes')+.5, KE=E('inter')-1; rw('inter',s8+.15);
   const E1=[-30,16], E2=[30,16], E1P=[-29,5], E2P=[-30,-5], RI=id=>add(BASE[id],[-24,-5]);
-  cam(s8-.3,2.6,0,140,54,0,8); cam(EC-.2,2.4,0,128,52,0,10); cam(P('inter',3)-.4,2.6,12,104,46,-20,4); cam(PY0-.3,2.4,14,84,44,-28,2); cam(FL0-.3,2.6,4,140,54,-6,2); cam(P('inter',9)-.3,2.4,0,128,52,-4,6);
+  cam(s8-.3,2.6,0,140,54,0,8); cam(EC-.2,2.4,0,128,52,0,10); cam(P('inter',3)-.4,2.6,12,104,46,-20,4); cam(PY0-.3,2.4,30,104,46,-42,0); cam(FL0-.3,2.6,4,140,54,-6,2); cam(P('inter',9)-.3,2.4,0,128,52,-4,6);
   mv('boss',I0+.3,I0+2.4,[0,0]); face('boss',I0+2.4,90); mv('ot',I0+.4,I0+2,[-6,24]); mv('mt',I0+.5,I0+2.1,[4,24]);
   Object.keys(CORP).forEach(id=>show(id,s8+.3,.95));
   ['e1','e2'].forEach((id,i)=>{ mv(id,EC-.5,EC-.4,i?E2:E1); show(id,EC,1); });
   mv('mt',EC+.4,EC+2.6,[-25,19]); face('e1',EC+.5,'mt'); mv('ot',EC+.4,EC+2.8,[25,19]); face('e2',EC+.5,'ot');
   MEL.forEach((id,k)=>mv(id,EC+.6+k*.05,EC+3+k*.05,add(E1,pol(-60+k*30,5.5))));
-  HEAL.concat(RNG).forEach((id,k)=>{ if(id!=='r8') mv(id,EC+.8+k*.04,EC+3.6+k*.04,RI(id)); });
-  mv('r8',EC+.8,EC+3,[-15,8.2]); mv('r8',WD('inter','be out')-.2,WD('inter','be out')+1.1,[-9,17]);       // one stands in the beam, and steps out
+  HEAL.concat(RNG).forEach((id,k)=>{ if(id!==BEAMER) mv(id,EC+.8+k*.04,EC+3.6+k*.04,RI(id)); });
+  mv(BEAMER,EC+.8,EC+3,[-15,8.2]); mv(BEAMER,WD('inter','be out')-.2,WD('inter','be out')+1.1,[-9,17]); names([BEAMER],ST0,ST1+.6);       // one stands in the beam, and steps out
   channel(ST0,ST1,'Soul Transfer','inter',{col:'#ffd75e',secs:15}); burst(ST1,[-15,8],'#ffd75e',9); shake(ST1,.4,.6);
   // both Echoes are dragged onto the corpse pile
   const DR=P('inter',3)-.6; mv('mt',DR,DR+2.2,[-34,9]); mv('e1',DR+.3,DR+2.5,E1P); mv('ot',ST1-2.5,DR+3.2,[-35,-9],[[8,24],[-20,20],[-40,6]]); mv('e2',ST1-2.2,DR+3.6,E2P,[[10,22],[-18,18],[-36,6]]);
-  MEL.forEach((id,k)=>mv(id,DR+.5+k*.05,DR+2.8+k*.05,add(PC,pol(k*60+20,5.5))));
+  const PIL=Object.fromEntries(MEL.map((id,k)=>[id,k*360/MEL.length+20]));                     // each melee's bearing round the pile
+  MEL.forEach((id,k)=>mv(id,DR+.5+k*.05,DR+2.8+k*.05,add(PC,pol(PIL[id],5.5))));
   for(let tt=EC+3;tt<KE;tt+=.9){ hit(tt,'e1','#ffffff',.4); hit(tt+.3,'e2','#ffffff',.4); }
   // a corpse that nobody burned gets up
   show('c6',RZ,0); mv('sk5',RZ-.5,RZ-.4,CORP.c6); show('sk5',RZ,1); mv('sk5',RZ+.6,PY0+2,[-9.5,-11],[],{lin:1}); const K5=PY0-.4; show('sk5',K5,0); burst(K5,[-11,-12.6],'#e9e2cf',4);
   for(let tt=RZ+.8;tt<K5;tt+=1){ allHit(tt,'#ff655a',.4,ALL.filter((_,j)=>(j+Math.round(tt))%2===0)); }
   // Hungering Pyre: tanks and melee soak it on the pile, and it burns the pile
   channel(PY0,SOAK,'Hungering Pyre','pyre',{col:'#ff9a4d',secs:0});
-  burst(SOAK,PC,'#ff9a4d',12); shake(SOAK,.4,.6); ['mt','ot'].concat(MEL).forEach((id,j)=>{ hit(SOAK+.05,id,'#ff9a4d',1); if(j%3===0) flt(SOAK+.1+j*.03,id,'Split 8 ways','y'); });
+  // the raidplan's split: the soak group stands in the circle, on the pile; everyone else stays out of it
+  const MO=MEL.filter(id=>!SK.includes(id)), BS=SK.filter(id=>id[0]==='h'||id[0]==='r');
+  MO.forEach((id,k)=>{ mv(id,PY0+.6+k*.1,PY0+1.9+k*.1,add(PC,pol(PIL[id],14.5))); mv(id,SOAK+.7,SOAK+1.9,add(PC,pol(PIL[id],5.5))); });
+  BS.forEach((id,k)=>{ mv(id,PY0+.4+k*.1,PY0+2.8+k*.1,add(PC,pol(50+k*360/BS.length,8.2))); mv(id,SOAK+.9+k*.1,SOAK+3.3+k*.1,RI(id)); });
+  names(SK.concat(MO),PY0-.2,SOAK+1.6); card('soak',PY0-.1,FL0-.2);
+  burst(SOAK,PC,'#ff9a4d',12); shake(SOAK,.4,.6); SK.forEach((id,j)=>{ hit(SOAK+.05,id,'#ff9a4d',1); if(j%4===0) flt(SOAK+.1+j*.03,id,'Split '+SK.length+' ways','y'); });
   ['c1','c2','c3','c4','c5'].forEach(id=>show(id,SOAK,0));
   // Slithering Flame: two who did not soak carry theirs onto the corpses that are left
-  const SF=['r3','r5']; mv('r3',FL0+.8,FL0+3.4,add(CORP.c7,[1,1])); mv('r5',FL0+.8,FL0+3.8,add(CORP.c8,[1,1]),[[16,12]]);
+  mv(SF[0],FL0+.8,FL0+3.4,add(CORP.c7,[1,1])); mv(SF[1],FL0+.8,FL0+3.8,add(CORP.c8,[1,1]),[[16,12]]); names(SF,FL0,CREM+1.4);
   SF.forEach((id,i)=>{ burst(CREM,CORP[i?'c8':'c7'],'#ff9a4d',5); show(i?'c8':'c7',CREM,0); mv(id,CREM+.8,CREM+3.4,RI(id),i?[[16,12]]:[]); });
   show('e1',KE,0); show('e2',KE+.2,0); burst(KE,E1P,'#ffd75e',6); burst(KE+.2,E2P,'#ffd75e',6);
   lab(I0+2.4,EC,'Immune, in the well','boss',0,-8,'#ffe9a8');
   lab(EC+.4,ST0,'Echoes of Jawae: kill both','e1',0,-8,'#ffe9a8'); lab(EC+.4,ST0,'Echo of Jawae','e2',0,-8,'#ffe9a8');
   lab(ST0+.3,WD('inter','be out'),'Soul Transfer: 15 s, then a blast',[-15,8],0,-44,'#ffe9a8');
-  lab(WD('inter','be out'),ST1+.4,'Be out of the beam','r8',20,34,'#ffe1a6');
+  lab(WD('inter','be out'),ST1+.4,'Be out of the beam',BEAMER,20,44,'#ffe1a6');
   lab(RZ+.3,P('inter',4),'A corpse gets up: stronger, pulsing','sk5',0,-8,'#ff9a90');
   lab(P('inter',4),WD('inter','so you burn'),'More than one at a time kills the raid','sk5',0,-8,'#ff9a90');
   lab(WD('inter','so you burn'),PY0,'Burn the corpses',PC,0,-50,'#ffd9a6');
   lab(PY0+.3,P('inter',6),'Hungering Pyre: split within 10 yards',PC,0,-70,'#ffcf9a');
-  lab(P('inter',6),SOAK,'Tanks and melee soak it on the pile',PC,0,-70,'#ffe1a6');
+  lab(P('inter',6),SOAK,'Soak group: in the circle, on the pile',PC,0,-70,'#8fe3a8'); lab(P('inter',6)+.3,SOAK,'Everyone else: stay out of the circle',[-12,10],0,-30,'#ff9a90');
   lab(SOAK+.2,FL0,'The pile is burned',PC,0,-50,'#8fe3a8');
-  lab(FL0+.3,P('inter',8),'Did not soak: Slithering Flame','r3',0,-36,'#ffcf9a');
-  lab(P('inter',8)+1.6,CREM+1.2,'Cremation: burns corpses within 4 yards','r3',0,-36,'#ffe1a6');
-  lab(P('inter',9)+.4,KE,'Grasping Depths: twice here too',[0,0],0,60,'#9fe7f3');
+  lab(FL0+.3,P('inter',8),'Stayed out: Slithering Flame',SF[0],0,-36,'#ffcf9a');
+  lab(P('inter',8)+1.6,CREM+1.2,'Cremation: burns corpses within 4 yards',SF[0],0,-36,'#ffe1a6');
+  lab(P('inter',9)+.4,KE,'Grasping Depths twice here too: Group 1, then Group 2',[0,0],0,60,'#9fe7f3');
   lab(KE+.2,E('inter'),'Both Echoes dead: phase two',[0,0],0,-56,'#8fe3a8');
   draw(t=>{ const im=env(t,I0+2.2,KE+.3,.4,.4); if(im>0) ring([0,0],10.2,'#ffd75e',im*(.7+.2*Math.sin(t*3)),{w:.5,glow:1,fill:.08});
     const te=env(t,EC+.2,KE,.4,.3); if(te>0) ['e1','e2'].forEach(id=>beam(posOf(id,t),[0,0],.35,'#ffd75e',te*.8,{dash:1.2,sp:1.2}));
     const s=env(t,ST0,ST1,.3,.1); if(s>0){ const k=clamp((t-ST0)/(ST1-ST0)); beam(posOf('e1',t),[0,0],7,'#ff4d4d',s*(.16+.2*k)); beam(posOf('e1',t),[0,0],7*k,'#ffd75e',s*.3); }
     const au=env(t,RZ,K5,.3,.2); if(au>0){ const p=posOf('sk5',t); ring(p,6+1.4*Math.sin(t*7),'#ff4d4d',au*.8,{w:.4,glow:1,fill:.07}); }
     const pile=env(t,s8+.4,SOAK,.4,.2); if(pile>0&&t<PY0) ring(PC,9,'#ff9a4d',pile*.5,{w:.3,dash:1.2,sp:.4});
+    const sg=env(t,PY0+.3,SOAK,.3,.1); if(sg>0){ SK.forEach(id=>ring(posOf(id,t),1.9,'#8fe3a8',sg,{w:.34,glow:1})); MO.forEach(id=>ring(posOf(id,t),1.9,'#ff655a',sg,{w:.3,dash:.6,sp:.8})); }
     const py=env(t,PY0,SOAK,.3,.05); if(py>0){ const k=clamp((t-PY0)/(SOAK-PY0)); ring(PC,10,'#ff9a4d',py,{w:.5,glow:1,fill:.13}); ring(PC,10*k,'#ffcf9a',py*.5,{w:.12,fill:.18}); }
     const fl=env(t,FL0,CREM,.3,.05); if(fl>0) SF.forEach(id=>{ const p=posOf(id,t); ring(p,4,'#ff9a4d',fl,{w:.36,dash:.8,sp:1,fill:.14}); });
-    const lf=env(t,FL0+.2,FL0+3,.3,.3); if(lf>0){ arrow(toward(RI('r3'),CORP.c7,2),toward(CORP.c7,RI('r3'),3),'#ffe1a6',lf*.8,{w:.34,dash:1,head:1.5}); ring(CORP.c7,2.6,'#ffe1a6',lf,{w:.3,dash:.7,sp:.5}); ring(CORP.c8,2.6,'#ffe1a6',lf,{w:.3,dash:.7,sp:.5}); }
-    const tb=env(t,P('inter',9),KE,.3,.3); if(tb>0){ TB.forEach(id=>ring(posOf(id,t),2,'#ff9a3d',tb,{w:.4,glow:1})); ring([0,0],9.6,'#6fd6e8',tb*.8,{w:.5,dash:1.4,sp:.6}); } });
+    const lf=env(t,FL0+.2,FL0+3,.3,.3); if(lf>0){ arrow(toward(RI(SF[0]),CORP.c7,2),toward(CORP.c7,RI(SF[0]),3),'#ffe1a6',lf*.8,{w:.34,dash:1,head:1.5}); ring(CORP.c7,2.6,'#ffe1a6',lf,{w:.3,dash:.7,sp:.5}); ring(CORP.c8,2.6,'#ffe1a6',lf,{w:.3,dash:.7,sp:.5}); }
+    const tb=env(t,P('inter',9),KE,.3,.3); if(tb>0){ TA.forEach(id=>ring(posOf(id,t),2,'#4d9bff',tb,{w:.4,glow:1})); TB.forEach(id=>ring(posOf(id,t),2,'#ff9a3d',tb,{w:.4,glow:1})); ring([0,0],9.6,'#6fd6e8',tb*.8,{w:.5,dash:1.4,sp:.6}); } });
 
   /* ---------------- 10. Phase two: Uncoiling ---------------- */
   const s9=S('p2'), LUST=WD('p2','Bloodlust'), IV0=P('p2',3)+.3, IV1=WD('p2','triggers')+.9, JV0=P('p2',5)+.2, JV1=PE('p2',6)+.5, DEAD=E('p2')-1.6; rw('p2',s9+.15);
@@ -420,9 +458,9 @@ function choreo(){
   card('p2',P('p2',2)-.1,P('p2',3)-.2);
   GLOW.push([2,P('p2',2),P('p2',2)+2.4]); const sk6to=[-30,4]; mv('sk6',P('p2',2)+1.4,P('p2',2)+1.5,pol(180,49)); show('sk6',P('p2',2)+1.6,1); mv('sk6',P('p2',2)+1.8,P('p2',3)-.4,sk6to,[],{lin:1}); show('sk6',P('p2',3)-.5,0); burst(P('p2',3)-.5,sk6to,'#e9e2cf',4);
   channel(IV0,IV1,'Invoke','invoke',{col:'#ff6b5e',secs:0}); CAST.push([IV0,IV1]); riteWaves.push(IV1); rite(IV1,false); pudMove=IV1;
-  ['r5','r4','h2','r7'].forEach((id,i)=>{ mv(id,IV1+.5+i*.15,IV1+1.6+i*.15,toward(BASE[id],BP,7)); mv(id,IV1+6.4,IV1+7.6,toward(BASE[id],BP,3)); });
-  ['r6','h3'].forEach((id,i)=>{ mv(id,IV1+2.2+i*.3,IV1+3.4+i*.3,toward(BASE[id],BP,6.5)); });
-  channel(JV0,JV1,'Invoke','invoke',{col:'#ff6b5e',secs:0}); CAST.push([JV0,JV1]); riteWaves.push(JV1); rite(JV1,false); flt(JV1+.1,'r3','Silenced 3 s','r'); hit(JV1,'r3','#ff4d4d',1.4);
+  ['r5','r4','h2','r7'].map(X).forEach((id,i)=>{ mv(id,IV1+.5+i*.15,IV1+1.6+i*.15,toward(BASE[id],BP,7)); mv(id,IV1+6.4,IV1+7.6,toward(BASE[id],BP,3)); });
+  ['r6','h3'].map(X).forEach((id,i)=>{ mv(id,IV1+2.2+i*.3,IV1+3.4+i*.3,toward(BASE[id],BP,6.5)); });
+  channel(JV0,JV1,'Invoke','invoke',{col:'#ff6b5e',secs:0}); CAST.push([JV0,JV1]); riteWaves.push(JV1); rite(JV1,false); flt(JV1+.1,X('r3'),'Silenced 3 s','r'); hit(JV1,X('r3'),'#ff4d4d',1.4);
   show('boss',DEAD,0); burst(DEAD,BP,'#7fe0b4',10);
   lab(LUST,P('p2',1)-.1,'Bloodlust as she comes back','boss',0,-8,'#ffe9a8');
   lab(P('p2',1)+.2,P('p2',2)-.1,'Uncoiling: raid damage every second',[0,0],0,-50,'#ff9a90');
@@ -430,10 +468,10 @@ function choreo(){
   lab(IV1+.2,P('p2',5)-.1,'Every puddle moves: step aside',[30,40],0,-60,'#d8c2ff');
   lab(JV0+.4,P('p2',6),'Mythic: interrupts every cast, silences 3 s','boss',0,-8,'#ffb3a8');
   lab(P('p2',6),JV1,'Stop casting now',[17,36],0,-72,'#ffe1a6');
-  lab(JV1+.3,P('p2',7)+.6,'Kept casting: silenced','r3',0,-36,'#ff9a90');
+  lab(JV1+.3,P('p2',7)+.6,'Kept casting: silenced',X('r3'),0,-36,'#ff9a90');
   lab(P('p2',7)+.8,DEAD,'Dead before 100 energy','boss',0,-8,'#8fe3a8');
   lab(DEAD+.1,E('p2'),"That's the kill",BP,0,-40,'#8fe3a8');
-  draw(t=>{ const sc=env(t,P('p2',6),JV1,.2,.1); if(sc>0) HEAL.concat(RNG).forEach(id=>{ if(id!=='r3') ring(posOf(id,t),1.9,'#ffe1a6',sc*(.7+.3*Math.sin(t*9)),{w:.34,glow:1}); });
+  draw(t=>{ const sc=env(t,P('p2',6),JV1,.2,.1); if(sc>0) HEAL.concat(RNG).forEach(id=>{ if(id!==X('r3')) ring(posOf(id,t),1.9,'#ffe1a6',sc*(.7+.3*Math.sin(t*9)),{w:.34,glow:1}); });
     const pa=env(t,IV1-1.6,IV1+.4,.3,.3); if(pa>0) PUD.forEach((p,i)=>arrow(p,pudPos(i,IV1+7),'#d8c2ff',pa*.8,{w:.3,dash:.9,head:1.4})); });
 
   /* ---------------- things that last across steps ---------------- */
@@ -465,5 +503,6 @@ const actors=[{id:'boss',model:'boss',h:11}].concat(
   [{id:'e1',model:'jawae',h:6.6},{id:'e2',model:'jawae',h:6.6},{id:'de',model:'drowned',h:6}],
   Object.keys(CORP).map(id=>({id,model:'corpse',h:1.4})));
 const raid=Object.fromEntries(ALL.map(id=>[id,(id==='mt'||id==='ot')?'tank':{m:'melee',h:'healer',r:'ranged'}[id[0]]]));
-return {steps,cards,models,actors,raid,buildRoom,choreo,frame,health,energy};
+const roster=ROSTER.map(([name,role])=>({id:IDOF[name],name,role,well:WELL1.includes(name)?1:WELL2.includes(name)?2:0,soak:SOAKERS.includes(name)}));
+return {steps,cards,models,actors,raid,names:NAMES,roster,buildRoom,choreo,frame,health,energy};
 })();

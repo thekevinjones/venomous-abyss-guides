@@ -54,6 +54,10 @@ a{color:inherit;text-underline-offset:3px}
 .tok svg{width:13px;height:13px;display:block}
 .tok.tank{--c:var(--tank)}.tok.healer{--c:var(--heal)}.tok.melee{--c:var(--melee)}.tok.ranged{--c:var(--ranged)}
 .tok b{position:absolute;right:-9px;top:-9px;min-width:16px;height:16px;padding:0 3px;border-radius:8px;background:#111;border:1px solid var(--ink);box-shadow:0 0 0 1px var(--line);font:600 11px/14px var(--body);text-align:center;color:#fff}
+.tok em{position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(-50%);transform-origin:50% 0;font:600 11px/1 var(--body);font-style:normal;color:#fff;text-shadow:var(--ol);white-space:nowrap;pointer-events:none}
+.tok.up em{top:auto;bottom:calc(100% + 3px);transform-origin:50% 100%}
+.tok.me{outline:2px solid #fff;outline-offset:2px}
+.tok.me em{color:#ffe38a;font-size:13px}
 .lab{z-index:3000;font:600 15px/1.15 var(--body);text-shadow:var(--ol);white-space:nowrap;transform-origin:0 0}
 .lab>span{display:block;transform:translate(-50%,-50%)}
 .flt{z-index:3001;font:700 19px/1 var(--body);text-shadow:var(--ol);white-space:nowrap}
@@ -215,3 +219,18 @@ a{color:inherit;text-underline-offset:3px}
   .tm{font-size:13px;padding:0 2px}
 }
 @media (prefers-reduced-motion:reduce){.stage canvas,.chips span,.slate li{transition:none}}
+
+/* the roster: names on cards and in the side panel */
+.card.stack li{display:block;padding:3px 0}
+.card.stack li span{display:block;color:var(--acc);font-size:12px;font-weight:600}
+.card.stack li span i{font-style:normal}
+.card.stack li b{font-size:13px}
+.card.stack li b{font-weight:500}
+.rosme{margin:0;padding:0 18px 8px;color:var(--muted);font-size:14px;line-height:1.4}
+.ros{display:grid;gap:1px;padding:0 8px 12px;max-height:30vh;overflow:auto}
+.rb{display:flex;align-items:center;gap:9px;width:100%;padding:6px 10px;text-align:left;color:var(--text);font:500 15px/1.2 var(--body);background:none;border:0;cursor:pointer}
+.rb:hover{background:var(--raise)}
+.rb[aria-pressed="true"]{background:var(--raise);box-shadow:inset 0 0 0 1px var(--acc)}
+.rb i{width:12px;height:12px;border-radius:50%;background:var(--c);border:1px solid var(--ink);box-shadow:0 0 0 1px rgba(255,255,255,.25);flex:none}
+.rb.tank{--c:var(--tank)}.rb.healer{--c:var(--heal)}.rb.melee{--c:var(--melee)}.rb.ranged{--c:var(--ranged)}
+.rb small{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}

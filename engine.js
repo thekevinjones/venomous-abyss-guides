@@ -6,6 +6,7 @@
 
    The guide file (guide.js) calls the small vocabulary below:
      track / mv / show / face     where an actor or token is, and when
+     names                        whose name is spelled out, and when
      cam / shake                  the camera
      lab / flt / hit / badge      lettering and flashes on the scene
      draw(fn)                     ground diagrams, redrawn every frame
@@ -74,7 +75,7 @@ const TOKSVG={
 
 /* ---------- what the guide declares ---------- */
 const TR={}, VIS={}, FACE={}, ACT={}, TOK={};
-const CAMK=[], LABS=[], FLTS=[], HITS=[], DRAWS=[], SHAKES=[], CHANS=[], RWS=[], CARDON=[], BADGES=[], PROJ=[];
+const CAMK=[], LABS=[], FLTS=[], HITS=[], DRAWS=[], SHAKES=[], CHANS=[], RWS=[], CARDON=[], BADGES=[], PROJ=[], NAMEON=[];
 let TITLE=null, SLATE=null, METERS=[], FRAME=null;
 
 function track(id,p){ TR[id]={p0:p.slice(),segs:[]}; }
@@ -111,6 +112,8 @@ function flt(t,id,text,kind='r'){ FLTS.push({t,id,text,kind}); }
 function hit(t,id,col,str=1){ HITS.push({t,id,col,str}); }
 function badge(id,t0,t1,fn){ BADGES.push({id,t0,t1,fn}); }
 function draw(fn){ DRAWS.push(fn); }
+// names are shown on close shots anyway; this spells out these players' names from t0 to t1 however wide the shot
+function names(ids,t0,t1){ NAMEON.push({ids,t0,t1}); }
 function channel(t0,t1,name,icon,o={}){ CHANS.push(Object.assign({t0,t1,name,icon},o)); }
 function rw(stepId,t){ RWS.push({id:stepId,t}); }
 function card(id,t0,t1){ CARDON.push({id,t0,t1}); }
@@ -134,7 +137,7 @@ function initEngine(G){
   G.actors.forEach(a=>{ const g=G.models[a.model](); g.traverse(o=>{ if(o.material){ o.material=o.material.clone(); o.material.transparent=true; o.userData.op=o.material.opacity; } });
     scene.add(g); ACT[a.id]={g,def:a}; });
   // tokens
-  Object.entries(G.raid).forEach(([id,role])=>{ const d=document.createElement('div'); d.className='tok '+role; d.innerHTML=TOKSVG[role]+'<b hidden></b>'; ov.appendChild(d); TOK[id]={el:d,bd:d.lastChild,role}; });
+  Object.entries(G.raid).forEach(([id,role],i)=>{ const d=document.createElement('div'); d.className='tok '+role+(i%2?' up':''); d.innerHTML=TOKSVG[role]+'<b hidden></b><em></em>'; d.lastChild.textContent=(G.names||{})[id]||''; ov.appendChild(d); TOK[id]={el:d,bd:d.children[1],nm:d.lastChild,role,up:i%2}; });
   LABS.forEach(l=>{ const d=document.createElement('div'); d.className='lab'; d.style.color=l.col; d.innerHTML='<span></span>'; d.firstChild.textContent=l.text; d.style.opacity=0; ov.appendChild(d); l.el=d; });
   EN.fpool=[]; for(let i=0;i<14;i++){ const d=document.createElement('div'); d.className='flt'; d.innerHTML='<span></span>'; d.style.opacity=0; ov.appendChild(d); EN.fpool.push(d); }
   // ground diagrams: a pool of flat quads, each drawn by one small shader
@@ -163,7 +166,7 @@ function initEngine(G){
   // projectiles: small glowing spheres
   EN.ppool=[]; const sg=new THREE.SphereGeometry(1,12,10); for(let i=0;i<10;i++){ const m=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({transparent:true})); m.visible=false; scene.add(m); EN.ppool.push(m); }
   // cards
-  const cw=document.getElementById('cards'); Object.entries(G.cards||{}).forEach(([id,c])=>{ const d=document.createElement('div'); d.className='card'; d.hidden=true;
+  const cw=document.getElementById('cards'); Object.entries(G.cards||{}).forEach(([id,c])=>{ const d=document.createElement('div'); d.className='card'+(c.cls?' '+c.cls:''); d.hidden=true;
     if(c.type==='meter'){ d.innerHTML=`<h3><span>${c.title}</span><b class="num"></b></h3><div class="pb"><i style="background:${c.color||'var(--acc)'}"></i>${(c.marks||[]).map(m=>`<u style="left:${m[0]/c.max*100}%"></u>`).join('')}</div><div class="mk">${(c.marks||[]).map(m=>`<span style="left:${m[0]/c.max*100}%">${m[1]}</span>`).join('')}</div>`; }
     else { d.innerHTML=`<h3><span>${c.title}</span></h3><ul>${c.rows.map(r=>`<li><span>${r[0]}</span><b>${r[1]}</b></li>`).join('')}</ul>`; }
     cw.appendChild(d); c.el=d; });
@@ -209,12 +212,20 @@ function renderAt(t){
     if(a.g.userData.anim) a.g.userData.anim(t,a.g); }
   if(G.frame) G.frame(t);
   // tokens
+  const nb=[];
   for(const id in TOK){ const k=TOK[id], al=alphaOf(id,t), p=posOf(id,t), s=project(p[0],.2,p[1]);
     if(al<.01||!s[2]){ k.el.style.opacity=0; continue; }
     const sc=clamp(pxPerYd(s[3])*2.3/22,.62,1.7); let glow='';
     for(const h of HITS){ if(h.id!==id) continue; const u=t-h.t; if(u>=0&&u<.55){ const q=(1-u/.55)*h.str; glow=`0 0 0 ${(2+4*q).toFixed(1)}px ${h.col},0 0 ${(10*q).toFixed(0)}px ${h.col}`; } }
     k.el.style.opacity=al; k.el.style.transform=`translate(${s[0].toFixed(1)}px,${s[1].toFixed(1)}px) scale(${sc.toFixed(3)})`; k.el.style.boxShadow=glow||'';
-    k.el.style.zIndex=Math.round(s[1]); k.bd.hidden=true; }
+    const me=EN.me===id, called=me||NAMEON.some(n=>t>=n.t0&&t<n.t1&&n.ids.includes(id));
+    const no=called?1:clamp((pxPerYd(s[3])-9)/2.5), f=clamp(sc,.9,1.15); k.nm.style.opacity=no;
+    if(no>.05) nb.push({k,sc,f,pri:me?2:called?1:0,x:s[0],y:s[1]+(k.up?-1:1)*(11*sc+9),w:k.nm.textContent.length*6.6*f+6});
+    k.el.style.zIndex=Math.round(s[1])+(me?2000:called?1000:0); k.bd.hidden=true; }
+  // names: nudge any that would sit on top of another further from its token
+  nb.sort((a,b)=>b.pri-a.pri||a.y-b.y); const put=[];
+  nb.forEach(n=>{ let dy=0; for(let i=0;i<5;i++){ if(!put.some(q=>Math.abs(q.x-n.x)<(q.w+n.w)/2&&Math.abs(q.y-(n.y+dy))<12*n.f)) break; dy+=(n.k.up?-12:12)*n.f; }
+    put.push({x:n.x,y:n.y+dy,w:n.w}); n.k.nm.style.transform=`translate(-50%,${(dy/n.sc).toFixed(1)}px) scale(${(n.f/n.sc).toFixed(3)})`; });
   BADGES.forEach(b=>{ if(t>=b.t0&&t<b.t1&&TOK[b.id]){ const v=b.fn(t); if(v){ TOK[b.id].bd.hidden=false; TOK[b.id].bd.textContent=v; } } });
   // ground diagrams
   EN.di=0; DRAWS.forEach(f=>f(t)); for(let i=EN.di;i<EN.dpool.length;i++) EN.dpool[i].visible=false;

@@ -12,3 +12,7 @@ A static site with no build step: open `index.html` through any web server.
 - `vendor/three.min.js`: three.js (MIT, see `vendor/three-LICENSE.txt`)
 
 A fan-made guide. World of Warcraft is a trademark of Blizzard Entertainment, Inc.; this project is not affiliated with or endorsed by Blizzard.
+
+## The roster
+
+The raid's names, roles and assignments live at the top of `guide.js`: `ROSTER` (name and role), `WELL1` / `WELL2` (the two Soulcoil Well groups) and `SOAKERS` (who stands in the Hungering Pyre circle). Edit those lists and every token, position, label and the side panel follow. Roles are a best guess until corrected.
