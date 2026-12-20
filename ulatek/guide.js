@@ -159,6 +159,7 @@ function buildRoom(scene){
   c.fillStyle='#4f8f6f'; c.beginPath(); [[0,7],[-4.5,1],[-6,-4],[-2.5,-6.5],[0,-4.5],[2.5,-6.5],[6,-4],[4.5,1]].forEach((p,i)=>i?c.lineTo(X(p[0]),X(p[1])):c.moveTo(X(p[0]),X(p[1]))); c.closePath(); c.fill();
   c.fillStyle='#c8ff6a'; [[-2.4,-1],[2.4,-1]].forEach(p=>{ c.beginPath(); c.ellipse(X(p[0]),X(p[1]),1.1*k,.55*k,p[0]<0?.5:-.5,0,7); c.fill(); });
   // the eight world markers
+  function markers(c){
   const sym={ star(x,y,s){ c.beginPath(); for(let i=0;i<10;i++){ const r=i%2?s*.45:s, a=-Math.PI/2+i*Math.PI/5; c.lineTo(x+r*Math.cos(a),y+r*Math.sin(a)); } c.closePath(); c.fill(); },
     circle(x,y,s){ c.beginPath(); c.arc(x,y,s*.8,0,7); c.fill(); }, diamond(x,y,s){ c.beginPath(); c.moveTo(x,y-s); c.lineTo(x+s*.7,y); c.lineTo(x,y+s); c.lineTo(x-s*.7,y); c.closePath(); c.fill(); },
     triangle(x,y,s){ c.beginPath(); c.moveTo(x-s*.9,y-s*.7); c.lineTo(x+s*.9,y-s*.7); c.lineTo(x,y+s*.9); c.closePath(); c.fill(); }, square(x,y,s){ c.fillRect(x-s*.75,y-s*.75,s*1.5,s*1.5); },
@@ -166,6 +167,8 @@ function buildRoom(scene){
     moon(x,y,s){ c.beginPath(); c.arc(x,y,s*.9,.6,Math.PI*2-.6); c.arc(x+s*.42,y,s*.62,Math.PI*2-1,1,true); c.closePath(); c.fill(); },
     skull(x,y,s){ c.beginPath(); c.arc(x,y-s*.15,s*.75,0,7); c.fill(); c.fillRect(x-s*.42,y+s*.3,s*.84,s*.5); c.fillStyle='#161a19'; c.beginPath(); c.arc(x-s*.3,y-s*.15,s*.2,0,7); c.arc(x+s*.3,y-s*.15,s*.2,0,7); c.fill(); } };
   Object.entries(MK).forEach(([n,p])=>{ const x=X(p[0]), y=X(p[1]); c.fillStyle='rgba(14,18,17,.82)'; c.beginPath(); c.arc(x,y,2.7*k,0,7); c.fill(); c.strokeStyle=MKC[n]; c.lineWidth=.22*k; c.stroke(); c.fillStyle=c.strokeStyle=MKC[n]; sym[n](x,y,1.7*k); });
+  }
+  markers(c);
   const tex=new THREE.CanvasTexture(cv); tex.anisotropy=8;
   const top=new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}), body=M(0x252b29);
   Object.entries(PANG).forEach(([key,a])=>{ const sh=new THREE.Shape(), pts=[[0,0],pol(a-45,A),pol(a-22.5,RC),pol(a+22.5,RC),pol(a+45,A)]; pts.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));
@@ -181,11 +184,13 @@ function buildRoom(scene){
   const gl=new THREE.PointLight(0x8dff7a,.55,260); gl.position.set(0,14,0); scene.add(gl);
   // the two ledges: a slab, a back wall, stairs down to the venom, and the cauldron at the top of the stairs
   const stone=M(0x4a5350), stone2=M(0x343a37), iron=M(0x1c2022);
-  [-1,1].forEach(s=>{ scene.add(mesh(new THREE.BoxGeometry(32,7,66),stone,s*75,-3.5,2)); scene.add(mesh(new THREE.BoxGeometry(2.6,7,66),stone2,s*92.3,3.5,2));
-    scene.add(mesh(new THREE.BoxGeometry(29,.12,12),M(0x3b4964),s*75.5,.04,11));
-    [0,1,2].forEach(i=>scene.add(mesh(new THREE.BoxGeometry(3,7,11),stone2,s*(57.5-i*3),-4.3-i*.8,11)));
-    scene.add(mesh(new THREE.CylinderGeometry(2.9,2.2,2.6,10),iron,s*-CA[0],1.3,CA[1])); const d=new THREE.CircleGeometry(2.5,16); d.rotateX(-Math.PI/2); scene.add(mesh(d,new THREE.MeshBasicMaterial({color:0x9fe870}),s*-CA[0],2.63,CA[1]));
-    [-24,28].forEach(z=>scene.add(mesh(new THREE.CylinderGeometry(1.4,1.7,12,7),stone2,s*89,6,z))); });
+  const ledges=new THREE.Group(); scene.add(ledges);
+  [-1,1].forEach(s=>{ ledges.add(mesh(new THREE.BoxGeometry(32,7,66),stone,s*75,-3.5,2)); ledges.add(mesh(new THREE.BoxGeometry(2.6,7,66),stone2,s*92.3,3.5,2));
+    ledges.add(mesh(new THREE.BoxGeometry(29,.12,12),M(0x3b4964),s*75.5,.04,11));
+    [0,1,2].forEach(i=>ledges.add(mesh(new THREE.BoxGeometry(3,7,11),stone2,s*(57.5-i*3),-4.3-i*.8,11)));
+    ledges.add(mesh(new THREE.CylinderGeometry(2.9,2.2,2.6,10),iron,s*-CA[0],1.3,CA[1])); const d=new THREE.CircleGeometry(2.5,16); d.rotateX(-Math.PI/2); ledges.add(mesh(d,new THREE.MeshBasicMaterial({color:0x9fe870}),s*-CA[0],2.63,CA[1]));
+    [-24,28].forEach(z=>ledges.add(mesh(new THREE.CylinderGeometry(1.4,1.7,12,7),stone2,s*89,6,z))); });
+  if(window.Abyss) Abyss.install({models,top,body,ledges,wall,room:ROOM,markers,extent:A/R});
 }
 
 /* ---------------- steps ---------------- */
@@ -605,6 +610,7 @@ function choreo(){
 
 // per frame: the venom drifts; after the intermission the four pieces move apart, and each one sinks when she destroys it
 function frame(t){
+  if(ROOM.animate) ROOM.animate(t);
   ROOM.vt.offset.set(t*.004,t*.0025);
   const u=sm((t-SHAT)/1.1);
   for(const q in ROOM.pieces){ const g=ROOM.pieces[q], d=PDIR[q], s=SINK[q]===undefined?0:sm((t-SINK[q])/1.8); g.position.set(d[0]*SHIFT*u,-11*s,d[1]*SHIFT*u); g.visible=s<1; }

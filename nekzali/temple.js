@@ -135,8 +135,20 @@ window.Temple=(()=>{
       newBoss=caster({scales,gold,jade,glow});
       newBoss.visible=false;
       group.add(oldBoss,newBoss);
+      // Keep the procedural caster until the complete textured rig is available.
+      if(window.loadOracle) loadOracle().then(oracle=>{
+        const fallback=newBoss;
+        oracle.visible=active;
+        group.remove(fallback);
+        group.add(oracle);
+        newBoss=oracle;
+        room.pose=(t,cast,strike,fall)=>{
+          if(active) oracle.pose(t,cast,strike,fall);
+        };
+      }).catch(error=>console.warn('Using procedural caster',error));
       group.userData.anim=(t,g)=>{
         const model=active?newBoss:oldBoss;
+        if(model.pose) return;
         model.userData.cast=g.userData.cast;
         model.userData.anim(t,model);
       };

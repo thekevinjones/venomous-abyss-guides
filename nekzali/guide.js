@@ -502,6 +502,11 @@ function frame(t){
   ROOM.coffins.forEach((lid,i)=>{ let g=0; GLOW.forEach(([k,a,b])=>{ if(k===i) g=Math.max(g,env(t,a,b,.5,.6)); }); lid.emissiveIntensity=g*(.75+.25*Math.sin(t*8)); });
   ROOM.water.rotation.y=t*.35; const hot=t>S('p2')?1:0; ROOM.light.intensity=.9+.25*Math.sin(t*2.3)+hot*.5; ROOM.water.material.color.setRGB(1,1-hot*.25,1-hot*.3);
   let c=0; CAST.forEach(([a,b])=>{ c=Math.max(c,env(t,a,b,.25,.3)); }); ACT.boss.g.userData.cast=c;
+  if(ROOM.pose){
+    const swing=CAST.find(([a,b])=>b-a<.45 && t>=a && t<a+.5);
+    const fallStart=E('p2')-2.6;
+    ROOM.pose(t,c,swing?(t-swing[0])/.5:-1,t>=fallStart?clamp(t-fallStart):-1);
+  }
   if(ROOM.animate) ROOM.animate(t);
 }
 
