@@ -105,13 +105,26 @@ const crawler=(col,dk)=>()=>{ const g=new THREE.Group(), b=M(col), d=M(dk);
   [-1,1].forEach(s=>g.add(mesh(new THREE.SphereGeometry(.2,5,4),new THREE.MeshBasicMaterial({color:0xfff3a0}),s*.45,2.7,2.85)));
   g.userData.anim=(t,grp)=>{ grp.position.y=.12*Math.sin(t*4+grp.position.z); }; return g; };
 const models={
-  serpent(){ const g=new THREE.Group(), sk=M(0x2f7a5c), dk=M(0x1b4a3a), bel=M(0xc9d8a0), gold=M(0xd9b45a,{shininess:40}), glow=new THREE.MeshBasicMaterial({color:0xc8ff6a});
-    for(let i=0;i<7;i++) g.add(mesh(new THREE.CylinderGeometry(2.7-i*.13,3-i*.13,2.7,8),i%2?sk:dk,0,-2+i*2.3,-3+Math.sin(i*.5)*2.4+i*.3));
-    const hood=mesh(new THREE.SphereGeometry(5,8,6),dk,0,13.4,.6); hood.scale.set(1.55,1.25,.3); g.add(hood);
-    g.add(mesh(new THREE.BoxGeometry(3.8,2.6,5.2),sk,0,15.6,2.6)); g.add(mesh(new THREE.BoxGeometry(3.2,1,4.6),bel,0,14.1,2.8));
-    [-1,1].forEach(s=>{ g.add(mesh(new THREE.SphereGeometry(.48,6,5),glow,s*1.35,16.5,4.3)); const f=mesh(new THREE.ConeGeometry(.3,1.9,5),M(0xf1ead2),s*1.1,13.2,4.7); f.rotation.x=Math.PI; g.add(f);
-      g.add(mesh(new THREE.ConeGeometry(.65,2.6,5),gold,s*1.7,17.7,1.2)); });
-    g.userData.anim=(t,grp)=>{ grp.rotation.z=.05*Math.sin(t*1.3); grp.position.y=.4*Math.sin(t*1.1); }; return g; },
+  // five heads on five necks, the middle one largest and crested; each wears a Santa hat
+  serpent(){ const g=new THREE.Group(), sk=M(0x9cc63c), dk=M(0x1f4f52), dk2=M(0x2c6a66), bel=M(0xd6e36a), bone=M(0xf1ead2), red=M(0xd4202a), wht=M(0xf7f7f2), fea=M(0x3a2f7a), glow=new THREE.MeshBasicMaterial({color:0xf5e64a});
+    for(let i=0;i<4;i++) g.add(mesh(new THREE.CylinderGeometry(3.6-i*.25,4.2-i*.25,2.6,8),i%2?sk:bel,0,-2+i*2.3,-1.5));
+    const heads=[];
+    const head=(sc,crest)=>{ const h=new THREE.Group();
+      const hood=mesh(new THREE.SphereGeometry(2.7,8,6),dk,0,.2,-.9); hood.scale.set(1.5,1.35,.3); h.add(hood);
+      h.add(mesh(new THREE.BoxGeometry(3.2,2,3.4),dk2,0,.5,.4));
+      const up=mesh(new THREE.BoxGeometry(3,.8,3.8),dk,0,1.25,2.5); up.rotation.x=-.32; h.add(up);
+      const lo=mesh(new THREE.BoxGeometry(2.7,.6,3.4),dk,0,-1.45,2.1); lo.rotation.x=.42; h.add(lo);
+      const gl=mesh(new THREE.SphereGeometry(1.15,8,6),glow,0,-.1,2.2); gl.scale.set(1,1.15,.9); h.add(gl);
+      [-1,1].forEach(q=>{ const fg=mesh(new THREE.ConeGeometry(.22,1.3,5),bone,q*1,.75,4); fg.rotation.x=Math.PI; h.add(fg); h.add(mesh(new THREE.ConeGeometry(.18,.9,5),bone,q*.9,-1.3,3.5)); h.add(mesh(new THREE.SphereGeometry(.3,6,5),glow,q*1.35,1.35,1.9)); });
+      if(crest) for(let i=-4;i<=4;i++){ const c=mesh(new THREE.ConeGeometry(.5,5.2,4),fea,i*1,2.6-Math.abs(i)*.25,-1.5); c.rotation.z=-i*.2; c.rotation.x=-.25; h.add(c); }
+      const hat=new THREE.Group(); const brim=mesh(new THREE.TorusGeometry(1.45,.5,6,12),wht,0,0,0); brim.rotation.x=Math.PI/2; hat.add(brim);
+      const cone=mesh(new THREE.ConeGeometry(1.4,3.2,8),red,.35,1.7,0); cone.rotation.z=-.3; hat.add(cone); hat.add(mesh(new THREE.SphereGeometry(.55,7,6),wht,.95,3.2,0));
+      hat.position.set(0,1.9,.6); hat.rotation.z=.12; h.add(hat); h.scale.setScalar(sc); return h; };
+    [[-11.5,10.5,2,.8],[-5.6,14,2.6,.9],[0,18,2.4,1.2],[5.6,14,2.6,.9],[11.5,10.5,2,.8]].forEach(([x,y,z,sc],k)=>{
+      const p0=[0,4.5,-1.5], p1=[x*.35,y+2.5,-4.5], n=9;
+      for(let i=1;i<n;i++){ const u=i/n, v=1-u, px=v*v*p0[0]+2*u*v*p1[0]+u*u*x, py=v*v*p0[1]+2*u*v*p1[1]+u*u*y, pz=v*v*p0[2]+2*u*v*p1[2]+u*u*(z-1.2); g.add(mesh(new THREE.SphereGeometry((2.5-u*1)*(.75+sc*.25),7,5),i%2?sk:dk2,px,py,pz)); }
+      const h=head(sc,k===2); h.position.set(x,y,z); h.rotation.y=x*.03; h.userData.k=k; g.add(h); heads.push(h); });
+    g.userData.anim=(t,grp)=>{ grp.rotation.z=.03*Math.sin(t*1.3); grp.position.y=.4*Math.sin(t*1.1); heads.forEach(h=>{ h.rotation.x=.1*Math.sin(t*1.7+h.userData.k*1.3); h.rotation.z=.08*Math.sin(t*1.2+h.userData.k*2.1); }); }; return g; },
   tail(){ const g=new THREE.Group(), sk=M(0x2f7a5c), dk=M(0x1b4a3a), gold=M(0xd9b45a,{shininess:40});
     for(let i=0;i<6;i++) g.add(mesh(new THREE.CylinderGeometry(1.5-i*.2,1.75-i*.2,2,7),i%2?sk:dk,Math.sin(i*.8)*1.1,-1+i*1.8,1+i*.5));
     for(let i=0;i<3;i++) g.add(mesh(new THREE.SphereGeometry(.7-i*.12,6,5),gold,Math.sin(4.8)*1.1,10.2+i*.9,4+i*.3));
@@ -583,7 +596,7 @@ function frame(t){
   for(const q in ROOM.pieces){ const g=ROOM.pieces[q], d=PDIR[q], s=SINK[q]===undefined?0:sm((t-SINK[q])/1.8); g.position.set(d[0]*SHIFT*u,-11*s,d[1]*SHIFT*u); g.visible=s<1; }
 }
 
-const actors=[{id:'boss',model:'serpent',h:19},{id:'tail',model:'tail',h:12},{id:'wre',model:'wretch',h:4.6},{id:'wdL',model:'warden',h:7.4},{id:'wdR',model:'warden',h:7.4}].concat(
+const actors=[{id:'boss',model:'serpent',h:24},{id:'tail',model:'tail',h:12},{id:'wre',model:'wretch',h:4.6},{id:'wdL',model:'warden',h:7.4},{id:'wdR',model:'warden',h:7.4}].concat(
   Array.from({length:15},(_,i)=>({id:'g'+(i+1),model:'egg',h:2.6})), ['bLf','bLc','bRf','bRc'].map(id=>({id,model:'bigegg',h:5})),
   ['d1','d2','d3','d4'].map(id=>({id,model:'doom',h:5.4})), ['sh1','sh2'].map(id=>({id,model:'shriek',h:4.6})));
 const raid=Object.fromEntries(ROSTER.map(([n,role])=>[I(n),role]));
