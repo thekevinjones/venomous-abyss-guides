@@ -84,7 +84,8 @@ const BASE={'Kenkèn':TB,'Shieldchuker':TT,'Churdles':[-6,-28],'Disarmonia':[-2,
 const EGGP={'Disarmonia':[-2,-14],'Churdles':[-9,-31],'Kagenawa':[-13,3],'Lilpapslave':[-31,2],'Tarajas':[13,-3],'Ashe':[31,-2],'Fancypantsz':[2,13],'Anty':[-2,31]};
 const FOFF={'Disarmonia':[-3,-6],'Churdles':[3,-6],'Kagenawa':[-7.5,0],'Anty':[-2.8,0],'Fancypantsz':[2.8,0],'Ashe':[7.5,0],'Lilpapslave':[-3,6],'Tarajas':[3,6]};   // the raidplan's spread round the add
 const FSOUTH=[[0,3.6],[-5.4,3],[5.4,3],[0,8.6],[-6.6,6],[6.6,6]], FNORTH=[[0,-3.6],[-5.4,-3],[5.4,-3],[0,-8.6],[-6.6,-6],[6.6,-6]];
-const FB1=[21,0], FB3=[-21,0], WM=[5,-27], FB4=[0,25], WOMB=[9,-7];
+// Wretches always hatch in the exact middle of the platform, and the first Fester Burst of each set is cast there.
+const FB1=[0,0], FB3=[0,0], WM=[5,-27], FB4=[0,25], WOMB=[0,0], SOAKLAB=[21,0];
 const SK1=IN('moon'), SK2=IN('skull'), SK3=IN('triangle'), SK4=IN('diamond');
 const DZ=[17,25];                                          // where the egg rules are demonstrated
 // the west ledge; the east one is its mirror
@@ -387,7 +388,7 @@ function choreo(){
 
   /* ---------------- 5. Fester Burst ---------------- */
   const f0=P('fester',0), f1=P('fester',1), f2=P('fester',2), FBT=PE('fester',3)+.1; rw('fester',S('fester')+.15);
-  cam(S('fester')-.3,2.2,0,84,58,13,-2); cam(f2-.3,2.2,0,64,58,FB1[0],FB1[1]);
+  cam(S('fester')-.3,2.2,0,84,58,0,0); cam(f2-.3,2.2,0,64,58,FB1[0],FB1[1]);
   mv('wre',f0,f0+.01,WOMB); show('wre',f0+1.4,1); mv('wre',f0+2,PE('fester',0),FB1); face('wre',f0,90);
   lab(f0+.2,f0+1.8,'Toxic Womb',WOMB,0,-40,'#c8f06a'); lab(f0+2,f1-.2,'Blightscale Wretch','wre',0,-6,'#c8f06a');
   CARR.forEach((n,k)=>go(n,f1+.5+k*.06,f2+1.4+k*.06,add(FB1,FOFF[n])));
@@ -412,8 +413,8 @@ function choreo(){
   S2E.forEach((n,k)=>{ burst(SL2+.1,add(SK2,pol(90+k*120,4.6)),'#bfe89a',2.6); if(k%2===0) flt(SL2+.15+k*.05,I(n),'Rawling','g'); });
   names(IDS(S1F),P('soaks',3),SL1+.6); names(IDS(S2F),P('soaks',5),SL2+.6);
   lab(P('soaks',0)+.6,SL1,'Right Soak #1  0:40',SK1,0,96,'#8fe9ff'); lab(P('soaks',0)+1.1,SL2,'Left Soak #2  0:43',SK2,0,-96,'#8fe9ff');
-  lab(P('soaks',1)+.3,P('soaks',2)-.2,'More players inside: less damage to the raid',FB1,-150,0,'#dff7c9');
-  lab(P('soaks',6)+.9,P('soaks',7)-.2,'Eggs popped: Rawlings',FB1,0,0,'#8fe3a8');
+  lab(P('soaks',1)+.3,P('soaks',2)-.2,'More players inside: less damage to the raid',SOAKLAB,-150,0,'#dff7c9');
+  lab(P('soaks',6)+.9,P('soaks',7)-.2,'Eggs popped: Rawlings',SOAKLAB,0,0,'#8fe3a8');
   lab(P('soaks',7)+.3,P('soaks',8)-.2,'Soaked #1: does not count for #2',SK1,0,96,'#ff9a90');
   [['moon','#1'],['skull','#2'],['cross','or #1'],['square','or #2']].forEach(([m,s],i)=>lab(P('soaks',8)+.5+(i>1?2.2:0),E('soaks')-.3,s+' at '+m,IN(m),0,i%2?-64:64,MKC[m]));
   draw(t=>{ const g=env(t,P('soaks',7),P('soaks',8)-.2,.3,.3); if(g>0) S1E.concat(S1F).forEach(n=>ring(posOf(I(n),t),1.9,'#ff655a',g,{w:.3,dash:.6,sp:.8}));
