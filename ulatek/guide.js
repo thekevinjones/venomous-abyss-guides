@@ -91,6 +91,10 @@ const MKC={star:'#ffe14d',circle:'#ff9a3d',skull:'#f2f2f2',moon:'#9fd0ff',diamon
 const CAPW=s=>s[0].toUpperCase()+s.slice(1);
 const IN=m=>toward(MK[m],[0,0],3.5);                       // where a soak at a marker is centred
 const BN=[0,-43], TLP=[14,-41], TB=[0,-33], TT=[11,-32];   // her head and her tail on the north rim; the tank spot at each
+// Her tail does not stay beside her. Before each pair of tentacle soaks a ghost of it rises somewhere on the rim and fires a
+// beam that the tank on the tail soaks; then the tail itself comes up beside the soaks, because it is what slams them. Which
+// side is more or less random in the fight: the spots here are matched to the soaks this guide shows.
+const GH1=[0,44], BM1=[0,29], TE=[45,0], TTE=[35,1], GH2=[-44,0], BM2=[-29,0], TSO=[0,45], TTS=[2,35];
 const BE=[43,0];                                           // where she surfaces for the second damage window
 // Where each player stands at the pull, by role, in roster order.
 const SLOT={melee:[[-6,-28],[-2,-26],[4,-27],[7,-25],[-9,-25],[10,-27]], healer:[[-10,-8],[9,-9],[-7,8],[8,9],[0,-4],[0,12]],
@@ -279,8 +283,8 @@ const J=a=>a.join(', ');
 const steps=[
  {id:'intro', t:"Ula'tek", sub:'The Venomous Abyss, Mythic', icon:'boss', short:'Three stages, and eggs', c:'#9fe870',
   li:[`Three stages and an intermission`, `Stage one: two egg sets, two soaks each, then a damage window`, `Stage two: two side ledges`, `Intermission: eight soaks in a fixed order`, `Stage three: four platforms, destroyed in turn`]},
- {id:'room', t:'The room', sub:'Eight markers, her and her tail', icon:'room', short:'Octagon, eight markers, two tank spots', c:'#66b3ff',
-  li:[`An octagon over venom, ledges to the west and east`, `North: <b>star, circle</b>. East: <b>skull, moon</b>. South: <b>diamond, triangle</b>. West: <b>square, cross</b>`, `<span class="my">Tanks</span>One on her, one on her tail, always`]},
+ {id:'room', t:'The room', sub:'Eight markers, her and her tail', icon:'room', short:'Octagon, eight markers, her and her tail', c:'#66b3ff',
+  li:[`An octagon over venom, ledges to the west and east`, `North: <b>star, circle</b>. East: <b>skull, moon</b>. South: <b>diamond, triangle</b>. West: <b>square, cross</b>`, `<span class="my">Tanks</span>One in front of her, one on her tail, always`, `Her tail moves: it comes up beside each pair of soaks`]},
  {id:'eggs', t:'Egg rules', sub:'What an egg does to you', icon:'eggs', short:'Three yards apart; pop them in a soak', c:'#bfe89a',
   li:[`Break the hardened shell, then walk over the egg to carry it`, `Carrying: heavy damage every second`, `Two carriers within ${T('3 yards')}: Vipers`, `Venom or a wave on a carrier: a Viper`, `Popped in a tentacle soak: a weak Rawling`, `After it pops: triple egg damage for ${T('20 s')}`]},
  {id:'pickup', t:'Pick up egg', sub:'0:30 and 1:50', icon:'pickup', short:'Eight carriers, four quadrants', c:'#bfe89a',
@@ -288,7 +292,7 @@ const steps=[
  {id:'fester', t:'Fester Burst', sub:'0:37 and 1:48: spread around the add', icon:'fester', short:'In the bubble; carriers spread', c:'#c8f06a',
   li:[`The Wretch's bubble: ${T('10 yards')}. Outside it: a heavy hit and a ${T('12 s')} poison`, `<span class="my">Carriers</span>Spread around the add, in your fixed spot: ${J(CARR)}`, `We pull each Wretch to that set's first tentacle soak`, `One bubble per Wretch: we kill it before it casts again`]},
  {id:'soaks', t:'Tentacle soaks', sub:'0:40 and 0:43', icon:'soaks', short:'Carriers spread in, fillers get in', c:'#8fe9ff',
-  li:[`Two slams, ${T('3 s')} apart; more players inside, less damage`, `<span class="my">Right Soak #1, eggs</span>${J(S1E)}`, `<span class="my">Right Soak #1, fillers</span>${J(S1F)}`, `<span class="my">Left Soak #2, eggs</span>${J(S2E)}`, `<span class="my">Left Soak #2, fillers</span>${J(S2F)}`, `First set: moon then skull, or cross then square`]},
+  li:[`<span class="my">Tail tank</span>A ghost of her tail rises on the rim first: soak its beam`, `Then her tail comes up beside the soaks: stay on it`, `Two slams, ${T('3 s')} apart; more players inside, less damage`, `<span class="my">Right Soak #1, eggs</span>${J(S1E)}`, `<span class="my">Right Soak #1, fillers</span>${J(S1F)}`, `<span class="my">Left Soak #2, eggs</span>${J(S2E)}`, `<span class="my">Left Soak #2, fillers</span>${J(S2F)}`, `First set: moon then skull, or cross then square`]},
  {id:'waves', t:'Caustic Waves', sub:'And the tanks', icon:'waves', short:'Opposite the pulled wing; melee at 1:07', c:'#6fe8a8',
   li:[`She pulls one wing back: a row of crescent waves crosses from that side`, `Go to the far side and stand in the gaps between them`, `The next row comes from the opposite wing`, `Her tail casts at the same time: single waves, three on Mythic`, `A hit stacks a poison; a wave through a carrier is a Viper`, `The Wretch is dead before ${T('1:07')}: no second bubble`, `<span class="my">Tanks</span>Mother's Wrath stacks Stone Venom: trade places on high stacks`]},
  {id:'set2', t:'Second egg set', sub:'1:45 to the first damage window', icon:'set2', short:'Triangle 2:14, diamond 2:17, then 66%', c:'#ff8a7a',
@@ -345,6 +349,7 @@ function choreo(){
 
   track('boss',BN); face('boss',0,[0,0]); track('tail',TLP); face('tail',0,[0,6]);
   ALLN.forEach(n=>{ track(I(n),BASE[n]); show(I(n),0,0); });
+  track('tailg',GH1); show('tailg',0,0); face('tailg',0,[0,0]);
   EG.concat(['bLf','bLc','bRf','bRc','wre','wdL','wdR','d1','d2','d3','d4','sh1','sh2']).forEach(x=>{ track(x,[0,0]); show(x,0,0); });
   const SL1=P('soaks',4)-.35, SL2=P('soaks',6)+.5;
 
@@ -368,7 +373,7 @@ function choreo(){
   cam(r0-.3,2.4,0,132,66,0,0); cam(P('room',2)-.3,2.2,0,86,40,4,-24); cam(P('room',4)-.3,2.2,0,128,62,0,-2);
   [['star','circle'],['skull','moon'],['diamond','triangle'],['square','cross']].forEach((pr,i)=>pr.forEach(m=>lab(P('room',1)+i*(PE('room',1)-P('room',1))/4.4,P('room',2)-.2,CAPW(m),toward(MK[m],[0,0],-1),0,i===2?26:-26,MKC[m])));
   lab(P('room',2)+.3,P('room',4)-.2,"Ula'tek",'boss',0,-8,'#dff7c9'); lab(P('room',2)+1.6,P('room',4)-.2,'Her tail','tail',40,-4,'#dff7c9');
-  names(IDS(TANKS),P('room',3),E('room')); lab(P('room',3)+.3,P('room',4)-.2,'One tank on each, always',[5,-32],0,40,'#b9d8ff');
+  names(IDS(TANKS),P('room',3),E('room')); lab(P('room',3)+.3,P('room',4)-.2,'One tank in front of her, one on her tail',[5,-32],0,40,'#b9d8ff');
   lab(P('room',4)+.3,E('room')-.3,'Everyone else: loosely spread',[0,4],0,-80,'#dcc8ff');
   draw(t=>{ const a=env(t,P('room',0)+.3,P('room',2)-.2,.4,.4); if(a>0) Object.keys(MK).forEach(n=>ring(MK[n],3.4,MKC[n],a,{w:.35,glow:.8}));
     const b=env(t,P('room',3),P('room',4)-.2,.3,.3); if(b>0) ['mt','ot'].forEach(x=>ring(posOf(x,t),2,'#66b3ff',b,{w:.4,glow:1}));
@@ -424,18 +429,29 @@ function choreo(){
 
   /* ---------------- 6. Tentacle soaks ---------------- */
   const so=S('soaks'); rw('soaks',so+.15);
-  cam(so-.3,2,0,78,60,17,0); cam(P('soaks',8)-.3,2.2,0,132,68,0,0);
+  cam(so-.3,2,0,132,68,0,4); cam(P('soaks',2)-.5,2,0,78,60,17,0); cam(P('soaks',8)-.3,2.2,0,132,68,0,0);
   card('soak1',P('soaks',2)-.2,P('soaks',7)-.2); card('soak2',P('soaks',4)-.2,P('soaks',7)-.2);
   S1E.forEach((n,k)=>go(n,P('soaks',2)+.3+k*.06,P('soaks',2)+1.9+k*.06,add(SK1,pol(90+k*72,5.2))));
   S1F.forEach((n,k)=>go(n,P('soaks',3)+.3+k*.06,P('soaks',3)+1.9+k*.06,k<4?add(SK1,pol(126+k*72,7.3)):SK1));
   S2E.forEach((n,k)=>go(n,P('soaks',4)+.3+k*.06,P('soaks',4)+1.9+k*.06,add(SK2,pol(90+k*120,4.6))));
   S2F.forEach((n,k)=>go(n,P('soaks',5)+.3+k*.06,P('soaks',5)+1.9+k*.06,add(SK2,pol(30+k*60,7.3))));
-  slam(P('soaks',0)+.4,SL1,SK1); slam(P('soaks',0)+.9,SL2,SK2);
+  // the ghost tail and its beam, then the tail comes up beside the soaks
+  const beams=[];
+  const ghostTail=(t0,t1,gh,bm,tank,tailAt,spot,then)=>{ const B0=t0+1.5, B1=Math.max(B0+1.4,t1-.3);
+    show('tail',t0+.2,0); burst(t0+.2,posOf('tail',t0),'#9fe870',8); mv('tailg',t0,t0+.01,gh); face('tailg',t0,[0,0]); show('tailg',t0+.5,.5);
+    go(tank,t0+.3,B0,bm); beams.push([B0,B1,gh,tank]); for(let i=0;i<4;i++) hit(B0+.2+i*(B1-B0-.2)/4,I(tank),'#c9a6ff',.9);
+    show('tailg',B1,0); mv('tail',t0+.6,t0+.61,tailAt); face('tail',t0+.6,[0,0]); show('tail',t1+.2,1); burst(t1+.2,tailAt,'#9fe870',9); shake(t1+.2,.25,.4);
+    lab(t0+.5,B0-.1,'A ghost of her tail rises on the rim','tailg',0,-4,'#d9c2ff'); lab(B0,B1,'The tail tank soaks its beam',I(tank),0,34,'#d9c2ff');
+    lab(t1+.3,then,'Her tail comes up beside the soaks',spot,0,-34,'#dff7c9'); names(IDS([tank]),t0,then); };
+  ghostTail(P('soaks',0),P('soaks',1),GH1,BM1,TK2,TE,TTE,P('soaks',2)-.2); go(TK2,P('soaks',1)+.3,P('soaks',1)+2.2,TTE);
+  draw(t=>beams.forEach(([a,b,gh,tank])=>{ const v=env(t,a,b,.25,.2); if(v<=0) return; const p=posOf(I(tank),t), e=add(p,[(p[0]-gh[0])*.12,(p[1]-gh[1])*.12]);
+    beam(gh,e,6,'#b48cff',v*.45); beam(gh,e,1.6,'#efe2ff',v*.9); ring(p,3+.4*Math.sin(t*10),'#d9c2ff',v,{w:.45,glow:1,fill:.15}); }));
+  slam(P('soaks',1)+.4,SL1,SK1); slam(P('soaks',1)+.9,SL2,SK2);
   S1E.forEach((n,k)=>{ burst(SL1+.1,add(SK1,pol(90+k*72,5.2)),'#bfe89a',2.6); if(k%2===0) flt(SL1+.15+k*.05,I(n),'Rawling','g'); });
   S2E.forEach((n,k)=>{ burst(SL2+.1,add(SK2,pol(90+k*120,4.6)),'#bfe89a',2.6); if(k%2===0) flt(SL2+.15+k*.05,I(n),'Rawling','g'); });
   names(IDS(S1F),P('soaks',3),SL1+.6); names(IDS(S2F),P('soaks',5),SL2+.6);
-  lab(P('soaks',0)+.6,SL1,'Right Soak #1  0:40',SK1,0,96,'#8fe9ff'); lab(P('soaks',0)+1.1,SL2,'Left Soak #2  0:43',SK2,0,-96,'#8fe9ff');
-  lab(P('soaks',1)+.3,P('soaks',2)-.2,'More players inside: less damage to the raid',SOAKLAB,-150,0,'#dff7c9');
+  lab(P('soaks',1)+.6,SL1,'Right Soak #1  0:40',SK1,0,96,'#8fe9ff'); lab(P('soaks',1)+1.1,SL2,'Left Soak #2  0:43',SK2,0,-96,'#8fe9ff');
+  lab(P('soaks',1)+2.4,P('soaks',2)-.2,'More players inside: less damage to the raid',SOAKLAB,-150,0,'#dff7c9');
   lab(P('soaks',6)+.9,P('soaks',7)-.2,'Eggs popped: Rawlings',SOAKLAB,0,0,'#8fe3a8');
   lab(P('soaks',7)+.3,P('soaks',8)-.2,'Soaked #1: does not count for #2',SK1,0,96,'#ff9a90');
   [['moon','#1'],['skull','#2'],['cross','or #1'],['square','or #2']].forEach(([m,s],i)=>lab(P('soaks',8)+.5+(i>1?2.2:0),E('soaks')-.3,s+' at '+m,IN(m),0,i%2?-64:64,MKC[m]));
@@ -444,7 +460,7 @@ function choreo(){
 
   /* ---------------- 7. Caustic Waves ---------------- */
   const w0=S('waves'), wa=P('waves',0), wb=P('waves',1), wc=P('waves',2), wd=P('waves',3), FB2=PE('waves',2)-.2; rw('waves',w0+.15);
-  ALLN.forEach((n,k)=>go(n,w0+.2+k*.03,w0+2.4+k*.03,BASE[n])); show('wre',w0+1.2,0); burst(w0+1.2,FB1,'#c8f06a',5); lab(w0+.3,w0+2.6,'The Wretch dies here',FB1,0,-10,'#dff7c9');
+  ALLN.forEach((n,k)=>go(n,w0+.2+k*.03,w0+2.4+k*.03,n===TK2?TTE:BASE[n])); show('wre',w0+1.2,0); burst(w0+1.2,FB1,'#c8f06a',5); lab(w0+.3,w0+2.6,'The Wretch dies here',FB1,0,-10,'#dff7c9');
   // each cast is a row of five crescents with gaps between them: the raid goes to the far side and stands in the gaps as the row passes
   const GAPS=[-13.2,-2.4,8.4,19.2], gapY=n=>{ const y=BASE[n][1]*.9; return GAPS.reduce((b,g)=>Math.abs(g-y)<Math.abs(b-y)?g:b)+(ALLN.indexOf(n)%3-1)*.7; };
   const back=ALLN.filter(n=>BASE[n][1]>-22), east=n=>[6+(BASE[n][0]+36)/72*22,gapY(n)], west=n=>[-6-(36-BASE[n][0])/72*22,gapY(n)];
@@ -457,19 +473,19 @@ function choreo(){
   ROOM.cues.wings.push([wa+.6,WV1,-1],[wb+.2,WV2,1]);
   cwave(WV1,WV1+4.2,[-33,-24],[-33,30],[33,-24],[33,30]); back.forEach((n,k)=>go(n,wa+1.2+k*.03,wa+2.7+k*.03,east(n)));
   cwave(WV2,WV2+4.2,[33,-24],[33,30],[-33,-24],[-33,30]); back.forEach((n,k)=>go(n,wb+.5+k*.03,wb+2.1+k*.03,west(n)));
-  [[20,96],[8,84],[-3,100]].forEach(([x,a],i)=>{ const c=[x,-34], e=add(c,pol(a,74)), n=pol(a+90,4); cwave(TW+i*1.1,TW+i*1.1+3,add(c,n),add(c,[-n[0],-n[1]]),add(e,n),add(e,[-n[0],-n[1]]),1); });
+  [[-7.8,180],[3,180],[13.8,180]].forEach(([y,a],i)=>{ const c=[40,y], e=add(c,pol(a,76)), n=pol(a+90,4); cwave(TW+i*1.1,TW+i*1.1+3,add(c,n),add(c,[-n[0],-n[1]]),add(e,n),add(e,[-n[0],-n[1]]),1); });
   lab(wa+.8,WV1+.6,'Left wing pulled back: a row of waves crosses from the left',[-19,-30],0,-30,'#ff9a90'); lab(wa+1.8,WV1+3.6,'Far side, in the gaps',[19,-2.4],0,-40,'#8fe3a8');
   lab(wb+.3,WV2+.6,'Right wing next: cross back',[19,-30],0,-30,'#ff9a90'); lab(wb+1,WV2+3.6,'Far side, in the gaps',[-19,-2.4],0,-40,'#8fe3a8');
-  lab(TW-.4,TW+4.8,'Her tail casts too: single waves (three on Mythic)',[20,-22],0,0,'#ffe1a6');
+  lab(TW-.4,TW+4.8,'Her tail casts too: single waves (three on Mythic)',[24,-16],0,0,'#ffe1a6');
   draw(t=>{ [[wa+.6,WV1+.2,-1],[wb+.2,WV2+.2,1]].forEach(([a,b,sx])=>{ const v=env(t,a,b,.3,.3); if(v<=0) return; ring([sx*13,-41],5+.6*Math.sin(t*9),'#ff655a',v,{w:.5,glow:1}); beam([sx*33,-24],[sx*33,30],1.2,'#ff4d4d',v*(.5+.3*Math.sin(t*8))); [-13.2,8.4].forEach(y=>arrow([sx*30,y],[sx*12,y],'#ff9a90',v*.9,{w:.7,head:2.6})); });
     [[wa+1.4,WV1+4,1],[wb+.8,WV2+4,-1]].forEach(([a,b,sx])=>{ const v=env(t,a,b,.3,.3); if(v>0) GAPS.forEach(y=>beam([sx*4,y],[sx*30,y],3.2,'#8fe3a8',v*.13)); });
-    const tv=env(t,TW-.5,TW+.6,.3,.3); if(tv>0) ring(TLP,4+.5*Math.sin(t*9),'#ffe1a6',tv,{w:.45,glow:1}); });
+    const tv=env(t,TW-.5,TW+.6,.3,.3); if(tv>0) ring(TE,4+.5*Math.sin(t*9),'#ffe1a6',tv,{w:.45,glow:1}); });
   ALLN.filter(n=>!TANKS.includes(n)).forEach((n,k)=>go(n,wd+.2+k*.03,wd+2.2+k*.03,BASE[n]));
   const MW=wd+.9, SWP=wd+4.4; go(TK1,MW,MW+.5,[0,-21]); go(TK1,MW+.9,MW+1.9,TB); for(let i=0;i<7;i++) hit(MW+.2+i*.4,'mt','#ff8a7a',.9);
   badge('mt',MW+.3,SWP+2.6,t=>String(Math.min(8,1+Math.floor((t-MW-.3)/.4))));
-  go(TK1,SWP,SWP+1.4,TT,[[6,-28]]); go(TK2,SWP,SWP+1.4,TB,[[5,-35]]);
+  go(TK1,SWP,SWP+2.6,TTE,[[22,-22]]); go(TK2,SWP,SWP+2.6,TB,[[16,-16]]);
   lab(wc+.3,FB2,'Wretch already dead: no second bubble at 1:07',[0,0],0,-10,'#dff7c9');
-  lab(MW,SWP-.2,"Mother's Wrath: Stone Venom stacks",'mt',0,40,'#ffb3a8'); lab(SWP,P('waves',4)-.2,'The tanks trade places',[5,-32],0,44,'#ffe1a6');
+  lab(MW,SWP-.2,"Mother's Wrath: Stone Venom stacks",'mt',0,40,'#ffb3a8'); lab(SWP,P('waves',4)-.2,'The tanks trade places',[18,-18],0,0,'#ffe1a6');
   lab(P('waves',4)+.3,E('waves')-.3,'A new Wretch hatches with the second eggs',WOMB,0,-10,'#dff7c9');
   names(IDS(TANKS),wd,E('waves'));
 
@@ -490,14 +506,16 @@ function choreo(){
   cwave(s23+2.6,s23+5.4,[-36,-36],[-36,-20],[36,-36],[36,-20],2);
   S1E.forEach((n,k)=>go(n,s23+.4+k*.06,s24+1+k*.06,add(SK3,pol(90+k*72,5.2))));
   S2E.forEach((n,k)=>go(n,s23+.6+k*.06,s24+1.4+k*.06,add(SK4,pol(90+k*120,4.6))));
-  S1F.forEach((n,k)=>go(n,s23+.5+k*.06,s24+1.4+k*.06,k<4?add(SK3,pol(126+k*72,7.3)):SK3));
-  S2F.forEach((n,k)=>go(n,s23+.5+k*.06,s24+1.6+k*.06,add(SK4,pol(30+k*60,7.3))));
+  S1F.forEach((n,k)=>{ const p=k<4?add(SK3,pol(126+k*72,7.3)):SK3; if(n===TK1) go(n,s24+.5,s24+2.2,p); else go(n,s23+.5+k*.06,s24+1.4+k*.06,p); });
+  S2F.forEach((n,k)=>{ if(n===TK1) go(n,s24+.5,s24+2.4,add(SK4,pol(30+k*60,7.3))); });
+  ghostTail(s23,s24,GH2,BM2,TK1,TSO,TTS,s25-.2); if(!S1F.includes(TK1)&&!S2F.includes(TK1)) go(TK1,s24+.5,s24+2.2,TTS);
+  S2F.forEach((n,k)=>{ if(n!==TK1) go(n,s23+.5+k*.06,s24+1.6+k*.06,add(SK4,pol(30+k*60,7.3))); });
   UNSOAKED.forEach((n,k)=>go(n,s23+.5,s24+1.4,[k*3,20]));
   slam(s24+.3,SL3,SK3); slam(s24+.8,SL4,SK4);
   S1E.forEach((n,k)=>burst(SL3+.1,add(SK3,pol(90+k*72,5.2)),'#bfe89a',2.6)); S2E.forEach((n,k)=>burst(SL4+.1,add(SK4,pol(90+k*120,4.6)),'#bfe89a',2.6));
   show('wre',s26+.8,0); burst(s26+.8,FB3,'#c8f06a',5);
   cwave(FB4T+.5,FB4T+2.9,[1,-10],[36,-10],[1,40],[36,40],3); ALLN.forEach((n,k)=>{ const p=posOf(I(n),FB4T+.3); go(n,FB4T+.3+k*.02,FB4T+1.5+k*.02,[-Math.abs(p[0])-2.5,p[1]]); });
-  ALLN.forEach((n,k)=>go(n,s27+.2+k*.03,s27+2.6+k*.03,n===TK1?TT:n===TK2?TB:BASE[n]));
+  ALLN.forEach((n,k)=>go(n,s27+.2+k*.03,s27+2.6+k*.03,n===TK1?TTS:n===TK2?TB:BASE[n]));
   names(IDS(CARR),s20,SL4+.5);
   lab(s20+.4,s21-.2,'Eggs already down • Ranged wait for Fester',[0,0],0,-10,'#bfe89a'); lab(s20+1.2,s21-.2,'Pulled to the first soak, at triangle','wre',0,-6,'#c8f06a');
   lab(s21+.3,FB3T,'1:48  "Spread around add"','wre',0,-6,'#c8f06a');
@@ -730,7 +748,7 @@ function frame(t){
   for(const q in ROOM.pieces){ const g=ROOM.pieces[q], d=PDIR[q], s=SINK[q]===undefined?0:sm((t-SINK[q])/1.8); g.position.set(d[0]*SHIFT*u,-11*s,d[1]*SHIFT*u); g.visible=s<1; }
 }
 
-const actors=[{id:'boss',model:'serpent',h:24},{id:'tail',model:'tail',h:12},{id:'wre',model:'wretch',h:4.6},{id:'wdL',model:'warden',h:7.4},{id:'wdR',model:'warden',h:7.4}].concat(
+const actors=[{id:'boss',model:'serpent',h:24},{id:'tail',model:'tail',h:12},{id:'tailg',model:'tail',h:12},{id:'wre',model:'wretch',h:4.6},{id:'wdL',model:'warden',h:7.4},{id:'wdR',model:'warden',h:7.4}].concat(
   Array.from({length:15},(_,i)=>({id:'g'+(i+1),model:'egg',h:2.6})), ['bLf','bLc','bRf','bRc'].map(id=>({id,model:'bigegg',h:5})),
   ['d1','d2','d3','d4'].map(id=>({id,model:'doom',h:5.4})), ['sh1','sh2'].map(id=>({id,model:'shriek',h:4.6})));
 const raid=Object.fromEntries(ROSTER.map(([n,role])=>[I(n),role]));
@@ -741,6 +759,7 @@ const roster=ROSTER.map(([name,role,cls])=>{ const side=LEFT.includes(name)?'L':
   if(S1E.includes(name)) jobs.push(['0:40 and 2:14: Right Soak #1, spread in with your egg','soaks']); else if(S1F.includes(name)) jobs.push(['0:40 and 2:14: Right Soak #1, get in as filler','soaks']);
   else if(S2E.includes(name)) jobs.push(['0:43 and 2:17: Left Soak #2, spread in with your egg','soaks']); else if(S2F.includes(name)) jobs.push(['0:43 and 2:17: Left Soak #2, get in as filler','soaks']);
   else jobs.push(['Tentacle soaks: not on either list in the note','soaks']);
+  if(role==='tank') jobs.push(["On her tail: soak the ghost tail's beam before each pair of soaks, then follow the tail to them",'soaks'],["Mother's Wrath: trade places on high Stone Venom stacks",'waves']);
   jobs.push([side==='L'?'2:54: left side, go square':'2:54: right side, go moon','sides']);
   if(name===GATE.L||name===GATE.R) jobs.push(['Place the gateway to your ledge at 2:54, and back at 4:41','sides']);
   if(SMALL[side].includes(name)) jobs.push([`3:42: pick up a small egg, ${side==='L'?'left':'right'} side`,'ledge']);

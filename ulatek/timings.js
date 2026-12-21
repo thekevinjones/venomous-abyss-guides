@@ -12,8 +12,8 @@ const SCRIPT=[
 ['room',[
  "The main platform is an octagon over venom, with eight world markers on the rim.",
  "North: star and circle. East: skull and moon. South: diamond and triangle. West: square and cross.",
- "Ula'tek rises on the north rim, and her tail is a second target beside her.",
- "One tank on her and one on the tail: an empty spot is raid damage.",
+ "Ula'tek rises on the north rim. Her tail is a second target, and it does not stay beside her.",
+ "One tank in front of her, one following the tail: an empty spot is raid damage.",
  "Everyone else starts loosely spread in the middle, ready for the eggs."]],
 ['eggs',[
  "Eight eggs drop on the pull, each inside a hardened shell that has to be broken first.",
@@ -37,8 +37,8 @@ const SCRIPT=[
  ["The eight carriers spread around the add in fixed spots, more than three yards apart.",1.5],
  "We kill it before it can cast again, so each Wretch only gets one bubble."]],
 ['soaks',[
- "Spectral Coils: two tails slam two marked circles, three seconds apart.",
- "The slam hits the whole raid, and hits less for every player standing in the circle.",
+ ["First a ghost of her tail rises on the rim and fires a huge beam: the tank on the tail soaks it.",1.5],
+ ["Then the tail comes up beside two marked circles and slams them, three seconds apart. More players inside means less damage to the raid.",1],
  ["Right soak number one, at 0:40: five carriers spread in with their eggs.",1.5],
  ["Five fillers get in, anywhere in the circle.",1.5],
  ["Left soak number two, at 0:43: the other three carriers spread in with theirs.",1.5],
@@ -56,7 +56,7 @@ const SCRIPT=[
  "The second set of eight eggs lands at about 1:45, with a new Wretch in the middle.",
  "We pull it to the first soak, at triangle. At 1:48 it casts Fester Burst: spread around the add again, in the same spots.",
  "Melee carriers already hold their eggs. Ranged carriers pick up at 1:50, straight after the burst.",
- "Carry them through the waves to the south side.",
+ ["The ghost tail fires again, for the tank now on the tail. Everyone else carries through the waves to the south side.",1.5],
  "The second soaks are always there: number one at triangle at 2:14, number two at diamond at 2:17.",
  ["The same lists as before: egg carriers spread in, fillers get in.",1.5],
  "The Wretch dies before it can cast again, then dodge waves at 2:26.",
@@ -126,7 +126,7 @@ const SCRIPT=[
 ];
 // Pacing: a sentence takes as long as it is spoken (at least MINS), plus HOLDK of its written hold; GAP between sentences, EDGE at each end of a step.
 const MINS=1.7, HOLDK=.5, GAP=.3, EDGE=.5;
-const AUD=[[5.1,6.01,2.72,4.71,3.24,4.55],[4.08,7.8,4.13,3.51,3.27],[4.16,4.11,3.59,3.73,5.1,5.01],[3.8,5.09,2.67,2.1,1.97,3.95,2.39],[3.99,6.52,4.64,3.94,3.47],[4.43,3.98,4.39,2.27,4.55,1.19,2.41,4.16,4.98],[5.84,10.24,4.03,5.04,1.8],[4.28,7.28,5.56,1.9,6.08,3.86,4.04,6.58],[3.1,1.52,1.44,4.93,3.31],[4.8,4.18,4.21,5.69,6.75,3.34,1.58,0.81,5.07,6.48],[6.17,6.64,6.27,1.34,6.21,3.88,4.85,1.55,3.68],[4.9,4.5,6.52],[4.43,4.86,1.18,1.33,1.14,4.6,11.06,4.43,3.14],[5.96,5.24,3.11,7.41,4.61,2.54,6.08,4.8,4.17,4.85,4.0],[3.95,3.6,3.34,1.9,6.46,2.85,4.0,4.56]];
+const AUD=[[5.1,6.01,2.72,4.71,3.24,4.55],[4.08,7.8,5.13,4.18,3.27],[4.16,4.11,3.59,3.73,5.1,5.01],[3.8,5.09,2.67,2.1,1.97,3.95,2.39],[3.99,6.52,4.64,3.94,3.47],[5.14,7.29,4.39,2.27,4.55,1.19,2.41,4.16,4.98],[5.84,10.24,4.03,5.04,1.8],[4.28,7.28,5.56,5.4,6.08,3.86,4.04,6.58],[3.1,1.52,1.44,4.93,3.31],[4.8,4.18,4.21,5.69,6.75,3.34,1.58,0.81,5.07,6.48],[6.17,6.64,6.27,1.34,6.21,3.88,4.85,1.55,3.68],[4.9,4.5,6.52],[4.43,4.86,1.18,1.33,1.14,4.6,11.06,4.43,3.14],[5.96,5.24,3.11,7.41,4.61,2.54,6.08,4.8,4.17,4.85,4.0],[3.95,3.6,3.34,1.9,6.46,2.85,4.0,4.56]];
 const TIM=[]; let _t=0;
 SCRIPT.forEach(([id,ss],si)=>{ const st={id,t0:+_t.toFixed(2),se:[]}; _t+=EDGE;
   ss.forEach((x,xi)=>{ const s=Array.isArray(x)?x[0]:x, hold=Array.isArray(x)?x[1]:0, est=Math.max(2.4,s.split(' ').length/3.1+.6), d=(typeof AUD==='undefined'?est:Math.max(AUD[si][xi],MINS))+hold*HOLDK;
