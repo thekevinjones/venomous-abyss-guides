@@ -107,12 +107,12 @@ const SCRIPT=[
  "The whole raid stacks in the middle of the platform she is on, and moves on before Circling Prey destroys it.",
  "Serpent's Bite hits two players, who stack on the leech spot.",
  "The assigned group stands in both venoms and leeches it off within 15 seconds. Otherwise the bitten turn to stone, and that is a wipe.",
- ["Soak one, 6:43, on the north platform: three leechers and one backup.",1.5],
+ ["Soak one, 6:43, on the north platform: three leechers and one backup.",3],
  "A backup steps in when one of the leechers is the one bitten.",
- ["Every leecher gets Volatile Purge: five seconds later a wave fires along their arrow. Never point it through the raid.",1.5],
- ["Soak two, 7:47, on the west platform: three leechers and one backup.",3],
- ["The south platform has no bite: kill the Shriekers and interrupt Vicious Echoes.",1],
- ["Soak three, 9:31, on the east platform: three leechers and one backup.",3.5],
+ ["Every leecher gets Volatile Purge: five seconds later a wave fires along their arrow. Never point it through the raid.",3],
+ ["Soak two, 7:47, on the west platform: three leechers and one backup.",6],
+ ["The south platform has no bite: kill the Shriekers and interrupt Vicious Echoes.",2],
+ ["Soak three, 9:31, on the east platform: three leechers and one backup.",7],
  "Then the last damage window: she has to die before the final platform goes."]],
 ['recap',[
  "Eight carriers, one egg each, never within three yards of another carrier.",
@@ -124,10 +124,12 @@ const SCRIPT=[
  "Intermission: yellow at star, purple at diamond, blue at square.",
  "Stage three: stack, leech the bite, and point your arrow away from the raid."]]
 ];
+// Pacing: a sentence takes as long as it is spoken (at least MINS), plus HOLDK of its written hold; GAP between sentences, EDGE at each end of a step.
+const MINS=1.7, HOLDK=.5, GAP=.3, EDGE=.5;
 const AUD=[[5.1,6.01,2.72,4.71,3.24,4.55],[4.08,7.8,4.13,3.51,3.27],[4.16,4.11,3.59,3.73,5.1,5.01],[3.8,5.09,2.67,2.1,1.97,3.95,2.39],[3.99,6.52,4.64,3.94,3.47],[4.43,3.98,4.39,2.27,4.55,1.19,2.41,4.16,4.98],[5.84,10.24,4.03,5.04,1.8],[4.28,7.28,5.56,1.9,6.08,3.86,4.04,6.58],[3.1,1.52,1.44,4.93,3.31],[4.8,4.18,4.21,5.69,6.75,3.34,1.58,0.81,5.07,6.48],[6.17,6.64,6.27,1.34,6.21,3.88,4.85,1.55,3.68],[4.9,4.5,6.52],[4.43,4.86,1.18,1.33,1.14,4.6,11.06,4.43,3.14],[5.96,5.24,3.11,7.41,4.61,2.54,6.08,4.8,4.17,4.85,4.0],[3.95,3.6,3.34,1.9,6.46,2.85,4.0,4.56]];
 const TIM=[]; let _t=0;
-SCRIPT.forEach(([id,ss],si)=>{ const st={id,t0:+_t.toFixed(2),se:[]}; _t+=.7;
-  ss.forEach((x,xi)=>{ const s=Array.isArray(x)?x[0]:x, hold=Array.isArray(x)?x[1]:0, est=Math.max(2.4,s.split(' ').length/3.1+.6), d=(typeof AUD==='undefined'?est:Math.max(AUD[si][xi],.9*est))+hold;
-    st.se.push([+_t.toFixed(2),+(_t+d).toFixed(2),s]); _t+=d+.4; });
-  _t+=.7; TIM.push(st); });
+SCRIPT.forEach(([id,ss],si)=>{ const st={id,t0:+_t.toFixed(2),se:[]}; _t+=EDGE;
+  ss.forEach((x,xi)=>{ const s=Array.isArray(x)?x[0]:x, hold=Array.isArray(x)?x[1]:0, est=Math.max(2.4,s.split(' ').length/3.1+.6), d=(typeof AUD==='undefined'?est:Math.max(AUD[si][xi],MINS))+hold*HOLDK;
+    st.se.push([+_t.toFixed(2),+(_t+d).toFixed(2),s]); _t+=d+GAP; });
+  _t+=EDGE; TIM.push(st); });
 const DUR=+_t.toFixed(2);
