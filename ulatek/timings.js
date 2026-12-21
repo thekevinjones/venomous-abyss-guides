@@ -31,14 +31,14 @@ const SCRIPT=[
  "If your quadrant has only one egg, the centre carrier finds a spare somewhere else.",
  ["Four backups step in if a carrier is dead or late.",1.5]]],
 ['fester',[
- "A Blightscale Wretch hatches from the Toxic Womb, directly in the middle of the platform.",
+ ["A Blightscale Wretch hatches in the middle of the platform, and a ghost of her tail fires a beam at it: the tank on the tail steps in front and blocks it.",1],
  "We pull it to the first tentacle soak, and at 0:37 it casts Fester Burst: a bubble, ten yards around it.",
  "Everyone stands inside the bubble. Outside it is a heavy hit and a twelve second poison.",
  ["The eight carriers spread around the add in fixed spots, more than three yards apart.",1.5],
  "We kill it before it can cast again, so each Wretch only gets one bubble."]],
 ['soaks',[
- ["First a ghost of her tail rises on the rim and fires a huge beam: the tank on the tail soaks it.",1.5],
- ["Then the tail comes up beside two marked circles and slams them, three seconds apart. More players inside means less damage to the raid.",1],
+ "Spectral Coils: her tail comes up beside two marked circles, and its tank goes with it.",
+ "It slams them three seconds apart, and each slam hits less for every player standing in the circle.",
  ["Right soak number one, at 0:40: five carriers spread in with their eggs.",1.5],
  ["Five fillers get in, anywhere in the circle.",1.5],
  ["Left soak number two, at 0:43: the other three carriers spread in with theirs.",1.5],
@@ -50,13 +50,13 @@ const SCRIPT=[
  "Between the egg sets come Caustic Waves: she pulls one wing back, and a wave crosses the platform from that side.",
  ["Run to the other side, then back: the next wave comes from the opposite wing, and on Mythic her tail adds three smaller ones. Every hit stacks a poison, and a wave through an egg carrier is a Viper.",1],
  "The Wretch is already dead, so there is no second Fester Burst at 1:07.",
- "Mother's Wrath knocks her tank back and stacks Stone Venom: the tanks trade places when the stacks are high.",
+ "Mother's Wrath knocks her tank back and stacks Stone Venom: the other tank taunts after each one, at about 1:01 and 1:46, and they trade places.",
  "A new Wretch comes with the second eggs."]],
 ['set2',[
- "The second set of eight eggs lands at about 1:45, with a new Wretch in the middle.",
+ ["The second set of eight eggs lands at about 1:45, with a new Wretch in the middle. The ghost fires again, and this time the other tank blocks it.",1],
  "We pull it to the first soak, at triangle. At 1:48 it casts Fester Burst: spread around the add again, in the same spots.",
  "Melee carriers already hold their eggs. Ranged carriers pick up at 1:50, straight after the burst.",
- ["The ghost tail fires again, for the tank now on the tail. Everyone else carries through the waves to the south side.",1.5],
+ "Carry them through the waves to the south side.",
  "The second soaks are always there: number one at triangle at 2:14, number two at diamond at 2:17.",
  ["The same lists as before: egg carriers spread in, fillers get in.",1.5],
  "The Wretch dies before it can cast again, then dodge waves at 2:26.",
@@ -126,7 +126,7 @@ const SCRIPT=[
 ];
 // Pacing: a sentence takes as long as it is spoken (at least MINS), plus HOLDK of its written hold; GAP between sentences, EDGE at each end of a step.
 const MINS=1.7, HOLDK=.5, GAP=.3, EDGE=.5;
-const AUD=[[5.1,6.01,2.72,4.71,3.24,4.55],[4.08,7.8,5.13,4.18,3.27],[4.16,4.11,3.59,3.73,5.1,5.01],[3.8,5.09,2.67,2.1,1.97,3.95,2.39],[3.99,6.52,4.64,3.94,3.47],[5.14,7.29,4.39,2.27,4.55,1.19,2.41,4.16,4.98],[5.84,10.24,4.03,5.04,1.8],[4.28,7.28,5.56,5.4,6.08,3.86,4.04,6.58],[3.1,1.52,1.44,4.93,3.31],[4.8,4.18,4.21,5.69,6.75,3.34,1.58,0.81,5.07,6.48],[6.17,6.64,6.27,1.34,6.21,3.88,4.85,1.55,3.68],[4.9,4.5,6.52],[4.43,4.86,1.18,1.33,1.14,4.6,11.06,4.43,3.14],[5.96,5.24,3.11,7.41,4.61,2.54,6.08,4.8,4.17,4.85,4.0],[3.95,3.6,3.34,1.9,6.46,2.85,4.0,4.56]];
+const AUD=[[5.1,6.01,2.72,4.71,3.24,4.55],[4.08,7.8,5.13,4.18,3.27],[4.16,4.11,3.59,3.73,5.1,5.01],[3.8,5.09,2.67,2.1,1.97,3.95,2.39],[7.2,6.52,4.64,3.94,3.47],[4.61,4.99,4.39,2.27,4.55,1.19,2.41,4.16,4.98],[5.84,10.24,4.03,8.48,1.8],[7.52,7.28,5.56,1.9,6.08,3.86,4.04,6.58],[3.1,1.52,1.44,4.93,3.31],[4.8,4.18,4.21,5.69,6.75,3.34,1.58,0.81,5.07,6.48],[6.17,6.64,6.27,1.34,6.21,3.88,4.85,1.55,3.68],[4.9,4.5,6.52],[4.43,4.86,1.18,1.33,1.14,4.6,11.06,4.43,3.14],[5.96,5.24,3.11,7.41,4.61,2.54,6.08,4.8,4.17,4.85,4.0],[3.95,3.6,3.34,1.9,6.46,2.85,4.0,4.56]];
 const TIM=[]; let _t=0;
 SCRIPT.forEach(([id,ss],si)=>{ const st={id,t0:+_t.toFixed(2),se:[]}; _t+=EDGE;
   ss.forEach((x,xi)=>{ const s=Array.isArray(x)?x[0]:x, hold=Array.isArray(x)?x[1]:0, est=Math.max(2.4,s.split(' ').length/3.1+.6), d=(typeof AUD==='undefined'?est:Math.max(AUD[si][xi],MINS))+hold*HOLDK;
