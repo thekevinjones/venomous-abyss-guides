@@ -4,34 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mythic Ula'tek: narrated 3D boss guide with our assignments</title>
-<link rel="stylesheet" href="../style.css?v=note9">
-<style>
-.art{display:flex;flex:none;margin-left:auto;border:1px solid #655537;background:var(--well);border-radius:5px;padding:2px}
-.art button{padding:5px 10px;color:var(--muted);font:600 13px var(--body);border-radius:3px}
-.art button:hover{color:white}
-.art button[aria-pressed=true]{background:#e4bf79;color:#191609}
-@media(max-width:1590px){.bar .lk{display:none}}
-@media(max-width:1250px){.bar{flex-wrap:wrap}.key{width:100%;order:5;margin:0;padding:0;border:0}}
-@media(max-width:490px){.bar{gap:7px;padding:7px}.bosses a,.art button{padding:5px 7px;font-size:12px}}
-</style>
+<link rel="stylesheet" href="../style.css?v=ui10">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the walkthrough</a>
 <div class="app">
 <header class="bar">
-  <span class="face" id="hface"></span>
-  <div class="hn"><h1>Ula'tek</h1><p>The Venomous Abyss <b>Mythic</b></p></div>
+  <h1 class="vh">Ula'tek, Mythic: narrated walkthrough</h1>
+  <a class="brand" href="../">The Venomous Abyss <b>Mythic</b></a>
   <nav class="bosses" aria-label="Boss"><a href="../" class="home" title="All bosses">All bosses</a><a href="../nekzali/">Nek'zali</a><a href="../ulatek/" class="on" aria-current="page">Ula'tek</a></nav>
   <div class="art" role="group" aria-label="Graphics">
     <button type="button" id="detailed" aria-pressed="false" disabled>Detailed</button>
     <button type="button" id="classic" aria-pressed="true">Low poly</button>
   </div>
-  <ul class="key" id="key" aria-label="Player key">
-    <li><i style="--c:var(--tank)"></i>Tank</li><li><i style="--c:var(--heal)"></i>Healer</li>
-    <li><i style="--c:var(--melee)"></i>Melee</li><li><i style="--c:var(--ranged)"></i>Ranged</li>
-    <li><i class="sq" style="--c:#e9e2cf"></i>Skeleton</li>
-  </ul>
-  <span class="lk" id="lk">20 players: 2 tanks, 4 healers, 14 damage</span>
 </header>
 
 <main class="player" id="main" tabindex="-1" aria-label="Animated walkthrough">
@@ -50,6 +35,7 @@
       <div class="chan" id="chan" aria-hidden="true"><div class="h"><span class="ic" id="chani"></span><span id="chanl"></span><em id="chant" class="num"></em></div><div class="pb"><i id="chanb"></i></div></div>
       <div class="slate" id="slate" aria-hidden="true"><div class="in"><h2 id="slt"></h2><ol id="sli"></ol></div></div>
       <div class="cap" id="cap" aria-live="off"><span id="capt"></span></div>
+      <div class="jobs none" id="jobs"></div>
       <button class="camreset" id="camreset" type="button" hidden>Reset view</button>
     </div>
     <div class="gate" id="gate"><div class="in">
@@ -87,23 +73,13 @@
 </main>
 
 <aside class="side" aria-label="Steps">
-  <div class="hd"><b>Steps</b><span>Click a step to jump to it. Arrow keys move between steps; space pauses. Drag the room to look around.</span></div>
   <ol class="chaps" id="chaps"></ol>
-  <details class="tx" id="rosd" open><summary>Our raid: find yourself</summary><div class="rosme" id="rosme">Pick your name to highlight your position and see your jobs.</div><div class="ros" id="ros"></div></details>
+  <details class="tx" id="rosd" open><summary>Our raid</summary><div class="rosme" id="rosme">Pick your name: your position is highlighted and your jobs show on the fight.</div><div class="ros" id="ros"></div></details>
   <details class="tx" id="noted"><summary>Change the note</summary><div class="noteb">
     <p>Paste the note exported from wowutils. Positions, cards and everyone's jobs follow it. It stays in this browser only.</p>
     <textarea id="notet" rows="6" spellcheck="false" aria-label="Raid note" placeholder="EncounterID:3492;Difficulty:Mythic;Name:Ula'tek …"></textarea>
     <div class="noter"><button class="nbtn" id="notea" type="button">Apply note</button><button class="nbtn sec" id="noter" type="button" hidden>Back to the site's note</button></div>
     <div class="notem" id="notem" role="status"></div>
-  </div></details>
-  <details class="tx" id="tx"><summary>Read the script</summary><div class="txb" id="txb" tabindex="0" role="region" aria-label="Script"></div></details>
-  <details class="tx" id="srcd"><summary>Sources and accuracy</summary><div class="txb src">
-    <p>Who does what is from our own boss note and raidplan for week 19: the egg quadrants, the Fester Burst spread, both tentacle soaks, the sides, the small and big eggs, the interrupt rows, the intermission groups and patterns, and the Serpent's Bite leech groups. The times quoted are the note's.</p>
-    <p>How each mechanic works is from <a href="https://www.method.gg/guides/the-venomous-abyss/ulatek" target="_blank" rel="noopener">Method's Mythic guide</a>, <a href="https://www.icy-veins.com/wow/ulatek-raid-guide" target="_blank" rel="noopener">Icy Veins</a> and the journal, read in December 2026.</p>
-    <p>The roster is the twenty players the note puts on a side: it assigns Vandar and Badowlands, and gives Lucali nothing, so Lucali is not shown. The assignments are read straight from the note (see "Change the note"). Classes are read from the raidplan's colours.</p>
-    <p>Things this guide had to assume, because neither the note nor a guide settles them: that the first soaks are drawn on the east side (they can come on the west); which two players take the two small eggs in the second section; how many crescents are in each Caustic Waves row, how far the row travels and the paths of the tail's waves (the crescent shape and the gaps are from our own kill footage; guides say each row crosses from the side of the wing she pulls back and that the tail adds three on Mythic); which ledge each marked Doomscale comes from (taken from who marks it); who is bitten by each Serpent's Bite; and where the tanks stand while both are listed as soak fillers. A player on neither soak list is shown standing clear of both. Each Wretch is pulled to its set's first tentacle soak and dies before a second Fester Burst, as we play it. "Cookie" is read as healthstone. The note's 4:41 jump help is not shown: we take warlock gateways across and back.</p>
-    <p>The room, positions and distances are a diagram, not a survey of the real room. The health bar illustrates each step; it is not a fight timer. The narration is a synthetic voice (Microsoft's en-US Andrew), generated from the script; some names may be said oddly.</p>
-    <p>A fan-made guide. World of Warcraft is a trademark of Blizzard Entertainment, Inc.; this page is not affiliated with or endorsed by Blizzard.</p>
   </div></details>
 </aside>
 </div>
@@ -115,7 +91,7 @@
 <script src="../engine.js?v=12192216"></script>
 <script src="abyss.js?v=note9"></script>
 <script src="guide.js?v=note9"></script>
-<script src="../ui.js?v=note9"></script>
+<script src="../ui.js?v=ui10"></script>
 <script src="notebox.js?v=note9"></script>
 </body>
 </html>
