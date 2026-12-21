@@ -37,8 +37,18 @@ needs a `[name, role, class]` row in `KNOWN` at the top of `ulatek/guide.js` (un
 An alt's name goes in `tools/note/aliases.json`. The narration speaks a few counts and marks (leechers per soak,
 which marks are on which ledge); if those change, edit the sentences in `timings.js` and regenerate the narration.
 
-The page also has a "Change the note" box: paste a note there and the guide rebuilds from it in that browser only
-(it is kept in localStorage and never uploaded). `tools/note/noteparse.js` does the reading for both.
+The page also has a "Change the note" box, so the repo does not have to be touched for a normal change:
+
+- "Preview here" rebuilds the guide from the pasted note in that browser only (localStorage).
+- "Save for everyone" stores it as the shared note, which every visitor's page loads before the guide is built
+  (`ulatek/shared.js`). It asks for the passphrase.
+
+The shared note lives in the Supabase project "Venomous Abyss Guides": table `public.guide_notes` (anyone can read,
+nobody can write directly) and function `public.save_guide_note`, which checks the passphrase against a hash kept in
+`private.guide_secret`. The first save sets the passphrase. To change it, run
+`delete from private.guide_secret where boss='ulatek';` in the Supabase SQL editor and save again. Ten wrong tries in
+ten minutes lock saving for ten minutes. To go back to the note in the repo, `delete from public.guide_notes where boss='ulatek';`.
+Order of use: a browser's own preview, then the shared note, then `plan.js`. `tools/note/noteparse.js` does the reading for all three.
 
 ## Regenerating the Ula'tek narration
 

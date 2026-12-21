@@ -751,9 +751,12 @@ const roster=ROSTER.map(([name,role,cls])=>{ const side=LEFT.includes(name)?'L':
   return {id:I(name),name,role,cls:CLASSES[cls][0],col:CLASSES[cls][1],tags:[side==='L'?'Left':'Right',GNAME[g]].concat(q?['Egg']:[]),jobs}; });
 return {steps,cards,models,actors,raid,names:NAMES,cols:COLS,roster,key:'ulatek-me',strangers:STRANGERS,keyExtra:'<li><i class="sq" style="--c:#bfe89a"></i>Egg</li>',buildRoom,choreo,frame,health,energy:()=>0};
 };
-/* The page's "Change the note" box keeps a pasted note in this browser (localStorage, key ulatek-note). When there is one and
-   it reads cleanly, the guide is built from it; otherwise from plan.js, the note that ships with the site. */
-const NOTE={key:'ulatek-note',local:null,error:null,warnings:[]};
-const GUIDE=(()=>{ let t=null; try{ t=localStorage.getItem(NOTE.key); }catch(e){}
-  if(t&&typeof parseNote==='function'){ try{ const r=parseNote(t,PLAN.aliases); if(!r.plan) throw new Error('the note is missing: '+r.errors.join('; ')); const g=BUILD(r.plan); NOTE.local=t; NOTE.warnings=r.warnings; return g; }catch(e){ NOTE.error=e.message; } }
+/* Which note the guide is built from, first that reads cleanly: a preview pasted in this browser (localStorage, key
+   ulatek-note, only this browser sees it); the shared note saved for everyone (shared.js); plan.js, the note in the site. */
+const NOTE={key:'ulatek-note',source:'site',text:null,error:null,warnings:[]};
+const GUIDE=(()=>{ let prev=null; try{ prev=localStorage.getItem(NOTE.key); }catch(e){}
+  const tries=[['preview',prev],['shared',typeof SHARED==='undefined'?null:SHARED.note]];
+  for(const [source,t] of tries){ if(!t||typeof parseNote!=='function') continue;
+    try{ const r=parseNote(t,PLAN.aliases); if(!r.plan) throw new Error('it is missing: '+r.errors.join('; ')); const g=BUILD(r.plan); NOTE.source=source; NOTE.text=t; NOTE.warnings=r.warnings; return g; }
+    catch(e){ NOTE.error=(source==='preview'?'Your preview could not be used: ':'The saved note could not be used: ')+e.message; } }
   return BUILD(PLAN); })();

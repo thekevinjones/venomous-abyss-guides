@@ -373,3 +373,11 @@ body.homep{display:block;min-height:100vh;overflow:auto;background:var(--bg)}
   .ros{max-height:none}
 }
 @media (prefers-reduced-motion:reduce){.jobs,.chev{transition:none}}
+
+/* note box: status line, passphrase row */
+.notes{margin:0 0 8px}
+.notes b{display:block;color:var(--text);font-weight:600}
+.notes ul{margin:4px 0 0;padding:0 0 0 16px}
+.notep{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.notep input{flex:1;min-width:0;background:var(--well);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:14px/1.2 var(--body)}
+.nbtn:disabled{opacity:.5;cursor:default}

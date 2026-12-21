@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mythic Ula'tek: narrated 3D boss guide with our assignments</title>
-<link rel="stylesheet" href="../style.css?v=ui10">
+<link rel="stylesheet" href="../style.css?v=share14">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the walkthrough</a>
@@ -76,22 +76,21 @@
   <ol class="chaps" id="chaps"></ol>
   <details class="tx" id="rosd" open><summary>Our raid</summary><div class="rosme" id="rosme">Pick your name: your position is highlighted and your jobs show on the fight.</div><div class="ros" id="ros"></div></details>
   <details class="tx" id="noted"><summary>Change the note</summary><div class="noteb">
-    <p>Paste the note exported from wowutils. Positions, cards and everyone's jobs follow it. It stays in this browser only.</p>
-    <textarea id="notet" rows="6" spellcheck="false" aria-label="Raid note" placeholder="EncounterID:3492;Difficulty:Mythic;Name:Ula'tek …"></textarea>
-    <div class="noter"><button class="nbtn" id="notea" type="button">Apply note</button><button class="nbtn sec" id="noter" type="button" hidden>Back to the site's note</button></div>
+    <div class="notes" id="notes" role="status"></div>
+    <textarea id="notet" rows="6" spellcheck="false" aria-label="Raid note" placeholder="Paste the note exported from wowutils"></textarea>
+    <div class="noter"><button class="nbtn sec" id="notea" type="button">Preview here</button><button class="nbtn sec" id="noter" type="button" hidden>Discard my preview</button></div>
+    <label class="notep"><span>Passphrase</span><input id="notek" type="password" autocomplete="off" minlength="8" maxlength="200"></label>
+    <div class="noter"><button class="nbtn" id="notesv" type="button">Save for everyone</button></div>
     <div class="notem" id="notem" role="status"></div>
   </div></details>
 </aside>
 </div>
-<audio id="narr" src="narration.mp3?v=tight12" preload="auto"></audio>
+<audio id="narr" src="narration.mp3?v=share14" preload="auto"></audio>
 <script src="../vendor/three.min.js?v=12192216"></script>
-<script src="timings.js?v=tight12"></script>
-<script src="../tools/note/noteparse.js?v=tight12"></script>
-<script src="plan.js?v=tight12"></script>
+<script src="timings.js?v=share14"></script>
+<script src="../tools/note/noteparse.js?v=share14"></script>
+<script src="plan.js?v=share14"></script>
 <script src="../engine.js?v=12192216"></script>
-<script src="abyss.js?v=tight12"></script>
-<script src="guide.js?v=tight12"></script>
-<script src="../ui.js?v=ui10"></script>
-<script src="notebox.js?v=tight12"></script>
+<script src="shared.js?v=share14" data-then="abyss.js?v=share14 guide.js?v=share14 ../ui.js?v=share14 notebox.js?v=share14"></script>
 </body>
 </html>
